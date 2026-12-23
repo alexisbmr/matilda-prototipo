@@ -236,7 +236,7 @@ document.addEventListener('click',async ev=>{
   if(ev.target===dlg){dlg.close();return}const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='salir'){try{await vigente();await supa('/auth/v1/logout',{cuerpo:{}})}catch(e){}guardaSes(null);location.reload()}
   else if('x' in d)dlg.close();
-  else if(d.tab){S.tab=d.tab;pinta();scrollTo(0,0);history.replaceState(null,'','#'+d.tab)}
+  else if(d.tab){S.tab=d.tab;pinta();scrollTo(0,0);if(CONECTADO&&d.tab==='menu')recarga().then(()=>{if(S.tab==='menu'&&!dlg.open)$('#lm').innerHTML=listaMenu()}).catch(()=>{});history.replaceState(null,'','#'+d.tab)}
   else if(d.fil){S.fil=d.fil;pinta()}else if(d.dia){S.dia=d.dia;pinta()}
   else if('des' in d){des?.();$('#to').hidePopover?.();$('#to').style.display='none'}
   else if(d.a){const o=o_(d.a);cambia(o,{estado:d.e,...(d.e==='entregado'&&o.pago==='efectivo'?{pagado:true}:{})},d.e==='prep'&&futuro(o)?`Aceptado. Está en Programados y en ${diaTxt(o.f)}`:`#${o.id}: ${EST[d.e].toLowerCase()}`)}
