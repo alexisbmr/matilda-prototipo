@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matilda · Pedidos en línea</title>
+<meta name="claude:search" content="Prototipo de tienda en línea para Matilda, repostería de tarta vasca y croissant con tres sucursales. Se elige sucursal, se arma el pedido de tartas y bebidas, se escoge día y hora y se simula el pago. Diseño blanco con azul de marca y fotos de producto. También: app de pedidos, menú digital.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,750&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Marca: blanco y azul Matilda. Siempre claro, como su logo y su menú. */
+:root,:root[data-theme]{color-scheme:light!important}
+:root{--az:#0241f6;--az2:#0130bd;--ink:#0b1230;--mut:#535b7a;--li:#dbe2fb;--cl:#eef2ff;--err:#b3152b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:136px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Outfit,sans-serif;font-stretch:112%;font-weight:750;line-height:1.08;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--az);outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:20px}.mut{color:var(--mut)}.sm{font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:99px;background:var(--az);color:#fff;font-weight:600;width:100%}
+.btn:hover{background:var(--az2)}.btn.l{background:#fff;color:var(--az);box-shadow:inset 0 0 0 2px var(--az)}.btn.l:hover{background:var(--cl)}
+.logo{display:block;aspect-ratio:425/118;background:currentColor;-webkit-mask:url(fotos/logo.png) center/contain no-repeat;mask:url(fotos/logo.png) center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--li)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.top .logo{width:150px;color:var(--az)}
+.pill{min-height:44px;padding:4px 18px;border-radius:99px;background:var(--cl);color:var(--az);font-weight:600;line-height:1.2}.pill:hover{background:var(--li)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;font-weight:500}.chips button:hover{background:var(--cl)}.chips .on,.chips .on:hover{background:var(--az);color:#fff}
+</style>
+<header class="top" id="top" hidden><div class="in"><button id="irInicio" aria-label="Matilda, ir al inicio"><span class="logo"></span></button><button class="pill" id="suc"></button></div><nav class="in chips" id="chips" aria-label="Categorías"></nav></header>
+
+<style>
+.hero{background:var(--az);color:#fff;position:relative;overflow:hidden}
+.hero .in{min-height:min(600px,74vh);display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding-block:36px 48px}
+.hero .logo{width:min(300px,62vw)}.hero h1{font-size:clamp(36px,5.4vw,66px);max-width:9.5em}.hero p{font-size:18px;max-width:23em;margin-top:16px}
+.hero img{position:absolute;right:0;bottom:0;width:min(54%,780px);height:auto}
+.sucs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:32px 56px}
+.sucs h2{grid-column:1/-1;font-size:32px}
+.sc{display:flex;flex-direction:column;gap:4px;padding:24px;border-radius:24px;background:var(--cl)}
+.sc b{font:750 24px/1.1 Archivo,sans-serif;font-stretch:112%;color:var(--az)}.sc .es{margin-top:20px;font-weight:600}.sc .go{margin-top:16px;font-weight:600;color:var(--az)}
+.sc:hover{background:var(--az)}.sc:hover,.sc:hover b,.sc:hover .go,.sc:hover .mut{color:#fff}
+@media(max-width:760px){.hero .in{min-height:0;padding-block:28px 0;gap:28px}.hero img{position:static;display:block;width:calc(100% + 20px);max-width:none}.sucs{grid-template-columns:1fr;gap:12px;padding-top:28px}.sc{padding:20px}.sc .es{margin-top:8px}.sc .go{margin-top:6px}}
+</style>
+<main>
+<section id="v-inicio" hidden>
+ <div class="hero"><div class="in"><span class="logo" role="img" aria-label="Matilda, tarta vasca y croissant"></span><div><h1>¡Cremoso como ningún otro!</h1><p>Pide tu tarta vasca, tu matcha o tu pastel para el día que lo necesites.</p></div><img src="fotos/hero.webp" alt="Tarta vasca entera de frutos rojos" width="756" height="460"></div></div>
+ <div class="in sucs" id="sucs"></div>
+</section>
+
+<style>
+.cat{padding-top:40px}.cat>h2{font-size:clamp(28px,4vw,40px)}.cat>.mut{margin-top:6px}
+.mix{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;width:100%;margin-top:20px;background:var(--az);color:#fff;border-radius:28px;padding:24px 40px 24px 24px}
+.mix img{width:100%;max-width:520px;height:auto}.mix h3{font-size:clamp(28px,3.6vw,44px)}.mix p{margin-top:10px}.mix .btn{width:auto;display:inline-flex;margin-top:20px}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;margin-top:20px}
+.pr{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.ph{aspect-ratio:1;border-radius:24px;display:grid;place-items:center;overflow:hidden;background:#fff}.ph img{width:100%;height:100%;object-fit:contain;transition:transform .25s}.pr:hover .ph img{transform:scale(1.04)}
+.ph.f img{object-fit:cover;object-position:50% 100%}.ph.no{background:var(--az);color:#fff}.ph.no svg{width:46%}
+.pr h3{font-size:19px;margin-top:12px}.pv{display:flex;justify-content:space-between;gap:8px;margin-top:4px}.pv b{font-weight:600}
+.tg{display:inline-block;align-self:flex-start;color:var(--az);font-weight:600;font-size:14px;margin-top:6px}
+.li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:20px}
+.lr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;border-bottom:1px solid var(--li);padding:8px 0}.lr:hover b:first-child{color:var(--az)}.lr b{font-weight:600}.lr span{text-align:right}
+.pie{margin-top:64px;background:var(--az);color:#fff;padding-block:32px 120px}.pie .in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}.pie .logo{width:170px}
+.cart{position:fixed;inset:auto 0 16px;z-index:6;width:min(560px,calc(100% - 32px));margin:auto;justify-content:space-between;min-height:60px;box-shadow:0 0 0 3px #fff,0 10px 30px #0b123040}
+@media(max-width:900px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.li{grid-template-columns:1fr}.mix{grid-template-columns:1fr;padding:20px}.pv{font-size:15px}.pr h3{font-size:17px}}
+</style>
+<section id="v-menu" class="in" hidden></section>
+
+<style>
+.pg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;padding-block:32px 64px;align-items:start}.pg h1{font-size:clamp(30px,4vw,44px);margin-top:8px}.pg h2{font-size:22px;margin:32px 0 12px}
+.bk{color:var(--az);font-weight:600;min-height:44px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sg label,.op{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--li);cursor:pointer}
+.sg input,.op input{accent-color:var(--az);width:20px;height:20px;flex:none;margin:0}.sg label:has(:checked),.op:has(:checked){box-shadow:inset 0 0 0 2px var(--az);background:var(--cl)}.op+.op{margin-top:8px}.sg label:has(:disabled){color:#69708c;background:#f4f5fa;cursor:not-allowed}.op.re{box-shadow:none;background:none;padding:0;margin-top:8px}.op span:last-child{margin-left:auto;font-weight:600}
+.dy{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin;scrollbar-color:#b7c2ea transparent}.dy button{flex:none;width:76px;padding:10px 4px;border-radius:16px;text-align:center;line-height:1.25;box-shadow:inset 0 0 0 1.5px var(--li)}.dy b{display:block;font-size:20px;font-weight:600}.dy .on{background:var(--az);color:#fff;box-shadow:none}
+.hr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.hr button{min-height:44px;border-radius:12px;text-align:center;box-shadow:inset 0 0 0 1.5px var(--li)}.hr .on{background:var(--az);color:#fff;box-shadow:none}
+.fl{display:block;margin-top:14px;font-weight:500}.fl input,.fl textarea{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:1.5px solid #b7c2ea;border-radius:14px;background:#fff;font-size:16px}.fl [aria-invalid=true]{border-color:var(--err)}
+.av{background:var(--cl);border-radius:16px;padding:14px 18px;margin-top:12px}.er{color:var(--err);font-weight:500;min-height:24px;margin:12px 0 4px}
+.rs{background:var(--cl);border-radius:28px;padding:28px;position:sticky;top:96px}.rs h2{margin:0 0 12px}
+.ln{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--li)}.ln small{display:block;color:var(--mut);font-size:14px}.to{display:flex;justify-content:space-between;font-size:22px;font-weight:600;padding-top:14px}
+.ps{list-style:none;padding:0;margin:24px 0 0}.ps li{position:relative;padding:0 0 24px 44px;color:var(--mut)}.ps li::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #b7c2ea;background:#fff;z-index:1}.ps li:not(:last-child)::after{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#b7c2ea}
+.ps .ok{color:var(--ink);font-weight:600}.ps .ok::before{background:var(--az);box-shadow:none}
+@media(max-width:860px){.pg{grid-template-columns:1fr;gap:28px;padding-top:16px}.rs{position:static}}
+</style>
+<section id="v-pago" class="in" hidden></section>
+<section id="v-pedido" class="in" hidden></section>
+</main>
+<footer class="pie" id="pie"><div class="in"><span class="logo" role="img" aria-label="Matilda"></span><p>Prototipo de demostración: no se cobra ni se envía ningún pedido.</p></div></footer>
+<button class="btn cart" id="cart" hidden></button>
+
+<style>
+dialog{border:0;padding:0;margin:auto;width:min(520px,100%);max-width:100%;max-height:min(92dvh,860px);border-radius:28px;background:#fff;color:var(--ink);overflow:auto}dialog::backdrop{background:#0b1230a6}
+.dl{padding:24px 24px 0}.dl h2{font-size:28px;padding-right:48px}.dl h3{font-size:17px;margin:22px 0 10px}.dl .im{display:block;width:100%;height:230px;object-fit:contain;margin-bottom:12px}
+.x{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--cl);color:var(--az);font-size:24px;text-align:center;z-index:2}
+.ft{position:sticky;bottom:0;background:#fff;padding:16px 0 20px;margin-top:16px;display:flex;gap:12px;align-items:center}
+.qt{display:flex;align-items:center;flex:none}.qt button{width:44px;height:44px;border-radius:50%;background:var(--cl);color:var(--az);font-size:22px;text-align:center}.qt span{width:36px;text-align:center;font-weight:600}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:28px 28px 0 0}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script src="menu.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mx=n=>'$'+n.toLocaleString('es-MX');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const SLICE='<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><path d="M6 34 66 8q24 6 28 28L6 34v26l88 12V36"/><path d="M6 34q8 14 16 2q8 18 18 1q8 14 18 1q8 16 18 1q8 10 18-3"/></svg>';
+
+/* ---------- estado, guardado en el navegador ---------- */
+const S={suc:null,cart:[],tipo:'domicilio',cuando:'asap',rec:true,dia:null,hora:null,pago:'tarjeta',f:{},pedido:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('matilda_v1')||'{}'))}catch(e){}
+const guardar=()=>{try{localStorage.setItem('matilda_v1',JSON.stringify(S.rec?S:{...S,f:{}}))}catch(e){}};
+const P=id=>PRODUCTOS.find(p=>p.id===id),suc=()=>SUCURSALES.find(s=>s.id===S.suc);
+const hay=p=>p&&(!p.suc||p.suc.includes(S.suc));
+S.cart=S.cart.filter(l=>P(l.id)?.v[l.v]);
+const cuantos=()=>S.cart.reduce((a,l)=>a+l.q,0),total=()=>S.cart.reduce((a,l)=>a+l.u*l.q,0);
+
+/* ---------- fechas en hora del centro de México (UTC-6) ---------- */
+const OFF=6*36e5,local=(ms=Date.now())=>new Date(ms-OFF),ymd=d=>d.toISOString().slice(0,10),min=t=>+t.slice(0,2)*60+ +t.slice(3);
+const h12=t=>{const m=typeof t==='number'?t:min(t),h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'am':'pm'}`};
+const reglas=()=>S.cart.map(l=>P(l.id).v[l.v].regla).filter(Boolean);
+function horas(s,fecha){ // horarios disponibles ese día, según lo que hay en el carrito
+  const d=new Date(fecha+'T00:00:00Z'),w=d.getUTCDay(),r=reglas();
+  if(!s.dias.includes(w)||(r.includes('finde')&&w%6))return[];
+  const desde=Date.now()+(r.length?ANTICIPO_HORAS*60:PREPARAR_MIN)*6e4,L=[];
+  for(let m=min(s.abre);m<min(s.cierra);m+=30)if(d.getTime()+OFF+m*6e4>=desde)L.push(m);
+  return L}
+const dias=s=>Array.from({length:15},(_,i)=>ymd(local(Date.now()+i*864e5))).filter(f=>horas(s,f).length);
+const diaTxt=f=>{const h=ymd(local()),m=ymd(local(Date.now()+864e5));if(f===h)return'Hoy';if(f===m)return'Mañana';const d=new Date(f+'T00:00:00Z');return `${DIA[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`};
+const abierto=s=>estado(s).startsWith('Abierto');
+const puedeYa=()=>abierto(suc())&&!reglas().length&&horas(suc(),ymd(local())).length>0; // ¿puede salir lo antes posible?
+const cuandoTxt=()=>puedeYa()&&S.cuando==='asap'?'lo antes posible':`${diaTxt(S.dia).toLowerCase()} a las ${h12(S.hora)}`;
+function estado(s){const n=local(),m=n.getUTCHours()*60+n.getUTCMinutes(),hoy=s.dias.includes(n.getUTCDay());
+  if(hoy&&m>=min(s.abre)&&m<min(s.cierra))return'Abierto, cierra '+h12(s.cierra);
+  if(hoy&&m<min(s.abre))return'Abre hoy '+h12(s.abre);
+  for(let i=1;i<8;i++){const w=(n.getUTCDay()+i)%7;if(s.dias.includes(w))return`Abre ${i===1?'mañana':'el '+DIA[w]} ${h12(s.abre)}`}}
+
+/* ---------- vistas ---------- */
+const foto=(p,img)=>img?`<div class="ph${p.foto?' f':''}"><img src="fotos/${img}.webp" alt="" loading="lazy"></div>`:`<div class="ph no">${SLICE}</div>`;
+const aviso=p=>p.tag||(p.v.every(v=>v.regla)?'Con anticipación':p.v.some(v=>v.regla==='finde')?'Rebanada: sábado y domingo':'');
+const vis={
+ inicio(){ $('#sucs').innerHTML='<h2>¿En qué sucursal pides?</h2>'+SUCURSALES.map(s=>`<button class="sc" data-suc="${s.id}"><b>${s.n}</b><span>${s.sub}</span><span class="es">${estado(s)}</span><span class="mut">${s.txt}, ${h12(s.abre)} a ${h12(s.cierra)}</span><span class="go">Ver menú</span></button>`).join('') },
+ menu(){
+  const cats=CATEGORIAS.filter(c=>PRODUCTOS.some(p=>p.cat===c.id&&hay(p)));
+  $('#chips').innerHTML=cats.map((c,i)=>`<button data-cat="${c.id}" class="${i?'':'on'}">${c.n}</button>`).join('');
+  $('#v-menu').innerHTML=cats.map(c=>{const L=PRODUCTOS.filter(p=>p.cat===c.id&&hay(p)),m=L.find(p=>p.destacado),beb=['cafe','lattes','otras'].includes(c.id),G=L.filter(p=>p!==m&&(!beb||p.img)),R=L.filter(p=>beb&&!p.img);
+   return`<section class="cat" id="cat-${c.id}"><h2>${c.n}</h2>${c.d?`<p class="mut">${c.d}</p>`:''}
+   ${m?`<div class="mix"><img src="fotos/${m.img}.webp" alt=""><div><h3>${m.n}</h3><p>${m.d}</p><button class="btn l" data-p="${m.id}">Agregar por ${mx(m.v[0].p)}</button></div></div>`:''}
+   ${G.length?`<div class="gr">${G.map(p=>`<button class="pr" data-p="${p.id}">${foto(p,p.img)}<h3>${p.n}</h3>${p.v.map(v=>`<span class="pv"><span class="mut">${v.k}</span><b>${mx(v.p)}</b></span>`).join('')}${aviso(p)?`<span class="tg">${aviso(p)}</span>`:''}</button>`).join('')}</div>`:''}
+   ${R.length?`<div class="li">${R.map(p=>`<button class="lr" data-p="${p.id}"><b>${p.n}</b><span>${p.v.map(v=>`<span class="mut">${v.k}</span> <b>${mx(v.p)}</b>`).join(' &nbsp; ')}</span></button>`).join('')}</div>`:''}</section>`}).join('') },
+ pago(){
+  const s=suc(),D=dias(s),r=reglas(),ya=puedeYa(),modo=ya?S.cuando:'prog',ab=abierto(s);if(!D.includes(S.dia))S.dia=D[0];const H=horas(s,S.dia);if(!H.includes(S.hora))S.hora=H[0];guardar();
+  const y=scrollY,F=S.f;
+  $('#v-pago').innerHTML=`<form class="pg" id="fp" novalidate><div><button type="button" class="bk" data-ir="menu">‹ Volver al menú</button><h1>Finalizar pedido</h1>
+  <div class="sg" style="margin-top:20px" role="group" aria-label="¿Cómo lo recibes?">${[['domicilio','A domicilio'],['recoger','Recoger en '+s.n]].map(([k,t])=>`<label><input type="radio" name="tipo" value="${k}" ${S.tipo===k?'checked':''}>${t}</label>`).join('')}</div>
+  <label class="fl">Nombre<input id="nom" autocomplete="name" value="${esc(F.nom)}" placeholder="¿A nombre de quién?"></label>
+  <label class="fl">Teléfono<input id="tel" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel-national" value="${esc(F.tel)}" placeholder="10 dígitos"></label>
+  ${S.tipo==='domicilio'?`<label class="fl">Dirección de entrega<input id="dir" autocomplete="street-address" value="${esc(F.dir)}" placeholder="Calle, número, colonia"></label>
+  <label class="fl">Referencias <span class="mut">(opcional)</span><input id="ref" value="${esc(F.ref)}" placeholder="Ej. portón negro"></label>`:''}
+  <label class="op re"><input type="checkbox" id="rec" ${S.rec?'checked':''}>Recordar mis datos en este teléfono</label>
+  ${S.tipo==='domicilio'?'<p class="av">El costo de envío se confirma antes de aceptar tu pedido.</p>':`<p class="av"><b>${s.n}</b><br>${s.txt}, ${h12(s.abre)} a ${h12(s.cierra)}</p>`}
+  <h2>¿Para cuándo?</h2>
+  ${r.length?`<p class="av" style="margin:0 0 12px">${r.includes('finde')?'Tu pedido lleva rebanadas que solo salen en fin de semana, así que todo se entrega sábado o domingo.':`Tu pedido lleva productos con ${ANTICIPO_HORAS} horas de anticipación. Todo se entrega junto.`}</p>`:!ya?`<p class="av" style="margin:0 0 12px"><b>${ab?'Estamos por cerrar':'Cerrado. '+estado(s)}</b><br>Programa tu pedido para cuando abramos.</p>`:''}
+  <div class="sg" role="group" aria-label="¿Para cuándo?">${[['asap','Lo antes posible'],['prog','Programar']].map(([k,t])=>`<label><input type="radio" name="cuando" value="${k}" ${modo===k?'checked':''} ${k==='asap'&&!ya?'disabled':''}>${t}</label>`).join('')}</div>
+  ${modo==='prog'?`<div style="margin-top:16px"><div class="dy" role="group" aria-label="Día">${D.map(f=>{const d=new Date(f+'T00:00:00Z'),t=diaTxt(f);return`<button type="button" data-dia="${f}" class="${f===S.dia?'on':''}" aria-pressed="${f===S.dia}" aria-label="${t}">${/^(Hoy|Mañana)/.test(t)?t:DIA[d.getUTCDay()].slice(0,3)}<b>${d.getUTCDate()}</b>${MES[d.getUTCMonth()]}</button>`}).join('')}</div>
+  <div class="hr" role="group" aria-label="Hora">${H.map(m=>`<button type="button" data-hora="${m}" class="${m===S.hora?'on':''}" aria-pressed="${m===S.hora}">${h12(m)}</button>`).join('')}</div></div>`:''}
+  <h2>Pago</h2><div class="sg">${[['tarjeta','Tarjeta'],['transferencia','Transferencia'],['efectivo','Efectivo']].map(([k,t])=>`<label><input type="radio" name="pago" value="${k}" ${S.pago===k?'checked':''}>${t}</label>`).join('')}</div>
+  <p class="av">${{tarjeta:'Aquí irá el formulario seguro de tarjeta y Apple Pay. En este prototipo no se piden datos de tarjeta.',transferencia:'Al confirmar verás aquí los datos de la cuenta de la sucursal.',efectivo:'Pagas al recibir tu pedido.'}[S.pago]}</p></div>
+  <aside class="rs"><h2>Tu pedido</h2>${lineas(S.cart)}<div class="to"><span>Total</span><span>${mx(total())}</span></div>${S.tipo==='domicilio'?'<p class="mut sm">Más envío</p>':''}<p class="er" id="er" role="alert"></p><button class="btn">Confirmar pedido</button><p class="mut sm" style="margin-top:12px">${s.n}, ${cuandoTxt()}</p></aside></form>`;
+  scrollTo(0,y) },
+ pedido(){const o=S.pedido,E=['Pedido recibido','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger','Entregado'];
+  $('#v-pedido').innerHTML=`<div class="pg"><div><h1>${o.paso===3?'¡Que lo disfrutes!':'Gracias, '+esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?'Te lo llevamos':'Recógelo en '+o.suc} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):(/^(Hoy|Mañana)/.test(o.dia)?o.dia.toLowerCase():'el '+o.dia)+' a las '+h12(o.hora)}.</p>
+  <ol class="ps">${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
+  ${o.paso<3?'<button class="btn l" data-paso style="max-width:340px">Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">En el sistema real, la sucursal lo mueve desde su panel.</p>':''}</div>
+  <aside class="rs"><h2>Resumen</h2>${lineas(o.cart)}<div class="to"><span>Total</span><span>${mx(o.total)}</span></div><p class="mut sm">Pago con ${o.pago}${o.tipo==='domicilio'?', más envío':''}</p><button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></aside></div>` }
+};
+const lineas=L=>L.map(l=>`<div class="ln"><span>${l.q} × ${esc(l.n)}<small>${esc(l.x)}</small></span><b>${mx(l.u*l.q)}</b></div>`).join('');
+
+let V='';
+function ir(v,cambia=true){
+  if(v!=='inicio'&&!suc())v='inicio';if(v==='pago'&&!S.cart.length)v='menu';if(v==='pedido'&&!S.pedido)v='menu';
+  if(!vis[v])v=S.suc?'menu':'inicio';
+  const otra=V!==v;V=v;for(const k in vis)$('#v-'+k).hidden=k!==v;
+  $('#top').hidden=v==='inicio';$('#chips').hidden=v!=='menu';$('#suc').hidden=v==='pago'||v==='pedido';
+  if(suc())$('#suc').innerHTML=`${suc().n}<span class="sm" style="display:block;font-weight:400">Cambiar sucursal</span>`;
+  vis[v]();barra();if(otra)scrollTo(0,0);if(cambia&&location.hash!=='#'+v)location.hash=v}
+function barra(){const n=cuantos();$('#cart').hidden=V!=='menu'||!n;$('#cart').innerHTML=`<span>Ver pedido (${n})</span><span>${mx(total())}</span>`;guardar()}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==V&&vis[h])ir(h,false)});
+
+/* ---------- ventanas: producto y carrito ---------- */
+const dlg=$('#dlg'),abrir=h=>{dlg.innerHTML=`<button class="x" data-x aria-label="Cerrar">×</button><div class="dl">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let cur=null;
+function producto(id){const p=P(id);cur={p,q:1};
+  const add=(p.add||[]).map(k=>[k,ANADIDOS[k]]);
+  abrir(`<div id="im"></div><h2 id="dt">${p.n}</h2>${p.d?`<p class="mut" style="margin-top:8px">${p.d}</p>`:''}
+  <h3>${p.v.length>1?'Elige':'Presentación'}</h3>${p.v.map((v,i)=>`<label class="op"><input type="radio" name="v" value="${i}" ${i?'':'checked'}><span>${v.k}${v.d?` <span class="mut">${v.d}</span>`:''}${v.regla?`<br><span class="mut sm">${v.regla==='finde'?'Sábado y domingo, con':'Con'} ${ANTICIPO_HORAS} h de anticipación</span>`:''}</span><span>${mx(v.p)}</span></label>`).join('')}
+  ${p.foam?`<div id="foam"><h3>Cold foam <span class="mut">+${mx(COLD_FOAM.p)}</span></h3><div class="sg">${['Sin cold foam',...COLD_FOAM.sabores].map((s,i)=>`<label><input type="radio" name="foam" value="${i?s:''}" ${i?'':'checked'}>${s}</label>`).join('')}</div></div>`:''}
+  ${add.length?`<h3>Añadidos</h3>${add.map(([k,a])=>`<label class="op"><input type="checkbox" name="add" value="${k}"><span>${a.n}</span><span>+${mx(a.p)}</span></label>`).join('')}`:''}
+  <label class="fl">${p.pide||'Nota (opcional)'}<textarea id="nota" rows="2" maxlength="140" placeholder="${p.ph||''}"></textarea></label>
+  <div class="ft"><div class="qt"><button data-q="-1" aria-label="Quitar uno">−</button><span id="q" aria-live="polite">1</span><button data-q="1" aria-label="Agregar uno">+</button></div><button class="btn" id="add"></button></div>`);
+  pinta()}
+function elige(){const p=cur.p,i=+$('[name=v]:checked').value,v=p.v[i],fo=p.foam&&(p.cat==='matcha'||v.frio)?$('[name=foam]:checked').value:'',ad=$$('[name=add]:checked').map(x=>ANADIDOS[x.value]);
+  return{i,v,fo,ad,u:v.p+(fo?COLD_FOAM.p:0)+ad.reduce((a,x)=>a+x.p,0)}}
+function pinta(){const p=cur.p,e=elige(),img=e.v.img||p.img,h=img?`<img class="im" src="fotos/${img}.webp" alt="${p.n}">`:'';
+  if($('#im').dataset.i!==String(img)){$('#im').innerHTML=h;$('#im').dataset.i=img}
+  if($('#foam'))$('#foam').hidden=!(p.cat==='matcha'||e.v.frio);
+  $('#q').textContent=cur.q;$('#add').textContent='Agregar '+mx(e.u*cur.q)}
+function agregar(){const e=elige(),p=cur.p,nota=$('#nota').value.trim(),x=[e.v.k,e.fo&&'Cold foam '+e.fo.toLowerCase(),...e.ad.map(a=>a.n),nota&&`“${nota}”`].filter(Boolean).join(', ');
+  const ya=S.cart.find(l=>l.id===p.id&&l.x===x);if(ya)ya.q+=cur.q;else S.cart.push({id:p.id,v:e.i,n:p.n,x,u:e.u,q:cur.q});dlg.close();barra()}
+function carrito(msg=''){if(!S.cart.length){dlg.close();barra();return}
+  abrir(`<h2 id="dt">Tu pedido</h2><p class="mut">${suc().n}</p>${msg?`<p class="av">${msg}</p>`:''}${S.cart.map((l,i)=>`<div class="ln" style="align-items:center"><span>${esc(l.n)}<small>${esc(l.x)}</small><b>${mx(l.u*l.q)}</b></span><div class="qt"><button data-l="${i}" data-d="-1" aria-label="Quitar ${esc(l.n)}">−</button><span>${l.q}</span><button data-l="${i}" data-d="1" aria-label="Agregar ${esc(l.n)}">+</button></div></div>`).join('')}<div class="to"><span>Total</span><span>${mx(total())}</span></div><div class="ft"><button class="btn" data-ir="pago">Elegir día y pagar</button></div>`);barra()}
+
+/* ---------- acciones ---------- */
+const repinta=()=>{const x=$('.dy')?.scrollLeft||0;vis.pago();if($('.dy'))$('.dy').scrollLeft=x};
+const leer=()=>{for(const k of['nom','tel','dir','ref']){const e=$('#'+k);if(e)S.f[k]=e.value}};
+document.addEventListener('click',ev=>{
+  if(ev.target===dlg){dlg.close();return}
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.suc){S.suc=d.suc;const f=S.cart.filter(l=>!hay(P(l.id)));S.cart=S.cart.filter(l=>hay(P(l.id)));ir('menu');
+    if(f.length){const t=`Quitamos ${f.map(l=>l.n).join(', ')}: no se vende en ${suc().n}.`;S.cart.length?carrito(t):(abrir(`<h2 id="dt">Tu pedido cambió</h2><p class="av">${t}</p><div class="ft"><button class="btn" data-x>Entendido</button></div>`))}}
+  else if(d.p)producto(d.p);else if('x' in d)dlg.close();
+  else if(d.q){cur.q=Math.min(50,Math.max(1,cur.q+ +d.q));pinta()}else if(b.id==='add')agregar();
+  else if(d.l){const l=S.cart[d.l];l.q=Math.min(50,l.q+ +d.d);if(l.q<1)S.cart.splice(d.l,1);const y=dlg.scrollTop;carrito();dlg.scrollTop=y}
+  else if(b.id==='cart')carrito();else if(d.ir){leer();dlg.close();ir(d.ir)}
+  else if(b.id==='suc'||b.id==='irInicio')ir('inicio');
+  else if(d.cat)$('#cat-'+d.cat).scrollIntoView();
+  else if(d.dia){leer();S.dia=d.dia;S.hora=null;repinta();$(`[data-dia="${d.dia}"]`).focus({preventScroll:true})}
+  else if(d.hora){leer();S.hora=+d.hora;repinta();$(`[data-hora="${d.hora}"]`).focus({preventScroll:true})}
+  else if('paso' in d){S.pedido.paso++;guardar();vis.pedido()}else if('nuevo' in d)ir('inicio');
+});
+dlg.addEventListener('input',()=>{if($('#add'))pinta()});
+document.addEventListener('input',e=>{if(['nom','tel','dir','ref'].includes(e.target.id)){leer();guardar();e.target.removeAttribute('aria-invalid');$('#er').textContent=''}});
+document.addEventListener('change',e=>{const n=e.target.name;if(e.target.id==='rec'){S.rec=e.target.checked;guardar();return}if(['tipo','pago','cuando'].includes(n)){leer();S[n]=e.target.value;repinta();$(`[name=${n}]:checked`).focus({preventScroll:true})}});
+document.addEventListener('submit',e=>{e.preventDefault();leer();
+  const m=[['nom',S.f.nom?.trim(),'Escribe tu nombre.'],['tel',(S.f.tel||'').replace(/\D/g,'').length===10,'El teléfono debe tener 10 dígitos.'],['dir',S.tipo!=='domicilio'||S.f.dir?.trim(),'Escribe la dirección de entrega.']].find(x=>!x[1]);
+  $$('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  if(m){$('#er').textContent=m[2];const i=$('#'+m[0]);i.setAttribute('aria-invalid','true');i.focus();return}
+  const ya=$('[name=cuando]:checked').value==='asap';
+  if(ya&&!puedeYa()){vis.pago();$('#er').textContent='La sucursal ya no alcanza a prepararlo hoy. Revisa el día y la hora.';return}
+  if(!ya&&!horas(suc(),S.dia).includes(S.hora)){vis.pago();$('#er').textContent='Ese horario ya pasó. Te pusimos el siguiente disponible.';return}
+  S.pedido={no:'M-'+(1000+Math.floor(Math.random()*9000)),paso:0,nom:S.f.nom.trim(),tipo:S.tipo,suc:suc().n,dia:diaTxt(S.dia),hora:ya?null:S.hora,pago:S.pago,total:total(),cart:S.cart};
+  S.cart=[];S.dia=S.hora=null;ir('pedido')});
+let tk=0;addEventListener('scroll',()=>{if(V!=='menu'||tk)return;tk=requestAnimationFrame(()=>{tk=0;const c=$$('.cat').filter(x=>x.getBoundingClientRect().top<170).pop()||$('.cat');$$('#chips button').forEach(b=>{const on=c.id==='cat-'+b.dataset.cat;if(on&&!b.classList.contains('on')){const n=$('#chips');n.scrollTo({left:b.offsetLeft-n.offsetLeft-20})}b.classList.toggle('on',on)})})},{passive:true});
+ir(location.hash.slice(1)||(S.cart.length?'menu':'inicio'));
+}
+</script>
+</body>
+</html>
