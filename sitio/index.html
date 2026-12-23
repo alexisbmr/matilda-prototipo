@@ -10,6 +10,8 @@
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-180.png">
 <meta name="apple-mobile-web-app-title" content="Matilda">
+<meta property="og:title" content="Matilda · Tarta Vasca &amp; Croissant">
+<meta property="og:image" content="https://matilda-prototipo.pizzas.workers.dev/icono-512.png">
 <meta name="theme-color" content="#0241f6">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,750&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
@@ -93,11 +95,19 @@ p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointe
 .ps .ok{color:var(--ink);font-weight:600}.ps .ok::before{background:var(--az);box-shadow:none}
 .fin{background:var(--az);color:#fff;border-radius:28px;padding:64px 28px;text-align:center}.fin h1{margin:0}.fin p{margin-top:12px;font-size:18px}
 .ay svg{flex:none}.ay{margin-top:20px;padding:24px;border-radius:28px;box-shadow:inset 0 0 0 1.5px var(--li)}.ay h2{margin:0;font-size:20px}.ay p{margin-top:6px}.ay>div{display:flex;gap:8px;margin-top:16px}.ay .btn{flex:1 0 auto;width:auto;padding:0 16px;text-decoration:none}.ay .nu{color:var(--mut);font-size:14px;margin-top:12px}
+.tr{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;border-radius:20px;background:var(--cl);cursor:pointer}.tr svg{width:44px;flex:none}.tr b{display:block;font-weight:600;font-size:17px}.tr small{font-size:14px;color:var(--mut)}.tr input{margin-left:auto;flex:none;appearance:none;width:52px;height:30px;border-radius:99px;background:#aab4d8;position:relative;transition:background .15s;cursor:pointer}.tr input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.tr input:checked{background:var(--az)}.tr input:checked::after{transform:translateX(22px)}
+.cm{background:var(--az);color:#fff;border-radius:28px;padding:24px;margin-top:24px}.cm h2{margin:0;font-size:22px}.cm p{margin-top:6px}.cm>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.cm .btn{flex:1 0 auto;width:auto;background:#fff;color:var(--az);text-decoration:none;padding:0 18px}.cm .btn:hover{background:var(--cl)}.cm .bk{color:#fff;text-decoration:underline;margin-top:10px}.cm input{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:14px;padding:0 14px;color:var(--ink);background:#fff}.cm :focus-visible{outline-color:#fff}
+.rg{max-width:640px;margin:auto;padding-block:28px 64px;text-align:center}.rg h1{font-size:clamp(32px,7vw,52px)}.rg>p{margin-top:12px;font-size:18px}.rg>p.sm{font-size:14px}
+.caja{display:block;width:min(100%,340px);margin:28px auto 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.caja svg{display:block;width:100%;overflow:visible}.caja .tapa,.caja .mono{transform-box:fill-box;transform-origin:50% 100%}.caja svg{animation:mece 2.6s ease-in-out infinite;transform-origin:50% 90%}.caja.abre svg{animation:none}.caja.abre .tapa{animation:vuela .7s ease-in forwards}.caja.abre .cuerpo{animation:baja .5s .3s ease-in forwards}
+@keyframes mece{0%,70%,100%{transform:none}76%{transform:rotate(-4deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}@keyframes vuela{to{transform:translate(60px,-240px) rotate(38deg);opacity:0}}@keyframes baja{to{transform:translateY(60px);opacity:0}}
+.nota{background:var(--az);color:#fff;border-radius:28px;padding:40px 28px;animation:llega .5s cubic-bezier(.2,1.3,.4,1) both}.nota h1{font-size:clamp(28px,6vw,44px);overflow-wrap:anywhere}.nota p{margin-top:16px;font-size:18px}@keyframes llega{from{transform:scale(.8);opacity:0}}
+.que{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:24px}.que figure{margin:0;width:min(46%,220px)}.que figcaption{margin-top:8px;font-weight:600}.que small{display:block;font-weight:400;color:var(--mut)}.rg .ps{text-align:left;max-width:320px;margin:28px auto 0}.rg .btn{max-width:340px;margin:8px auto 0}
 #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 @media(max-width:860px){.pg{grid-template-columns:1fr;gap:28px;padding-top:16px}.rs{position:static}}
 </style>
 <section id="v-pago" class="in" hidden></section>
 <section id="v-pedido" class="in" hidden></section>
+<section id="v-regalo" class="in" hidden></section>
 </main>
 <footer class="pie" id="pie"><div class="in"><span class="logo" role="img" aria-label="Matilda"></span><p>Prototipo de demostración: no se cobra ni se envía ningún pedido.</p></div></footer>
 <button class="btn cart" id="cart" hidden></button>
@@ -123,7 +133,7 @@ const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']
 const SLICE='<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><path d="M6 34 66 8q24 6 28 28L6 34v26l88 12V36"/><path d="M6 34q8 14 16 2q8 18 18 1q8 14 18 1q8 16 18 1q8 10 18-3"/></svg>';
 
 /* ---------- estado, guardado en el navegador ---------- */
-const S={suc:null,cart:[],tipo:'domicilio',cuando:'asap',rec:true,dia:null,hora:null,pago:'tarjeta',f:{},pedido:null};
+const S={suc:null,cart:[],tipo:'domicilio',cuando:'asap',rec:true,regalo:false,sorp:'ver',dia:null,hora:null,pago:'tarjeta',f:{},pedido:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('matilda_v1')||'{}'))}catch(e){}
 const guardar=()=>{try{localStorage.setItem('matilda_v1',JSON.stringify(S.rec?S:{...S,f:{}}))}catch(e){}};
 const P=id=>PRODUCTOS.find(p=>p.id===id),suc=()=>SUCURSALES.find(s=>s.id===S.suc);
@@ -165,13 +175,21 @@ const vis={
    ${G.length?`<div class="gr">${G.map(p=>`<button class="pr" data-p="${p.id}">${foto(p,p.img)}<h3>${p.n}</h3>${p.v.map(v=>`<span class="pv"><span class="mut">${v.k}</span><b>${mx(v.p)}</b></span>`).join('')}${aviso(p)?`<span class="tg">${aviso(p)}</span>`:''}</button>`).join('')}</div>`:''}
    ${R.length?`<div class="li">${R.map(p=>`<button class="lr" data-p="${p.id}"><b>${p.n}</b><span>${p.v.map(v=>`<span class="mut">${v.k}</span> <b>${mx(v.p)}</b>`).join(' &nbsp; ')}</span></button>`).join('')}</div>`:''}</section>`}).join('') },
  pago(){
-  const s=suc(),D=dias(s),r=reglas(),ya=puedeYa(),modo=ya?S.cuando:'prog',ab=abierto(s);if(!D.includes(S.dia))S.dia=D[0];const H=horas(s,S.dia);if(!H.includes(S.hora))S.hora=H[0];guardar();
+  const s=suc(),D=dias(s),r=reglas(),ya=puedeYa(),modo=ya?S.cuando:'prog',ab=abierto(s),sinEfe=S.regalo&&S.tipo==='domicilio';if(sinEfe&&S.pago==='efectivo')S.pago='tarjeta';if(!D.includes(S.dia))S.dia=D[0];const H=horas(s,S.dia);if(!H.includes(S.hora))S.hora=H[0];guardar();
   const y=scrollY,F=S.f;
   $('#v-pago').innerHTML=`<form class="pg" id="fp" novalidate><div><button type="button" class="bk" data-ir="menu">‹ Volver al menú</button><h1>Finalizar pedido</h1>
+  <label class="tr">${CAJA}<span><b>Es un regalo</b><small>Con tu mensaje y un link para que siga su pedido</small></span><input type="checkbox" role="switch" id="reg" ${S.regalo?'checked':''}></label>
   <div class="sg" style="margin-top:20px" role="group" aria-label="¿Cómo lo recibes?">${[['domicilio','A domicilio'],['recoger','Recoger en '+s.n]].map(([k,t])=>`<label><input type="radio" name="tipo" value="${k}" ${S.tipo===k?'checked':''}>${t}</label>`).join('')}</div>
-  <label class="fl">Nombre<input id="nom" autocomplete="name" value="${esc(F.nom)}" placeholder="¿A nombre de quién?"></label>
-  <label class="fl">Teléfono<input id="tel" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel-national" value="${esc(F.tel)}" placeholder="10 dígitos"></label>
-  ${S.tipo==='domicilio'?`<label class="fl">Dirección de entrega<input id="dir" autocomplete="street-address" value="${esc(F.dir)}" placeholder="Calle, número, colonia"></label>
+  ${S.regalo?`<h2>¿Para quién es?</h2><label class="fl" style="margin-top:0">Nombre de quien lo recibe<input id="rn" maxlength="40" value="${esc(F.rn)}" placeholder="Ej. Ana"></label>
+  ${S.tipo==='domicilio'?`<label class="fl">Teléfono de quien lo recibe<input id="rt" type="tel" inputmode="numeric" maxlength="14" value="${esc(F.rt)}" placeholder="10 dígitos, por si no encontramos la dirección"></label>
+  <label class="fl">Dirección de quien lo recibe<input id="rd" value="${esc(F.rd)}" placeholder="Calle, número, colonia"></label>
+  <label class="fl">Referencias <span class="mut">(opcional)</span><input id="rr" value="${esc(F.rr)}" placeholder="Ej. portón negro"></label>`:''}
+  <label class="fl">Tu mensaje <span class="mut">(opcional)</span><textarea id="rm" rows="3" maxlength="160" placeholder="Ej. Para que tu día sea más dulce">${esc(F.rm)}</textarea></label>
+  <p style="margin:16px 0 8px;font-weight:500">Al abrir el link, ¿qué ve?</p><div class="sg">${[['ver','Qué le mandas'],['sorpresa','Que es una sorpresa']].map(([k,t])=>`<label><input type="radio" name="sorp" value="${k}" ${S.sorp===k?'checked':''}>${t}</label>`).join('')}</div>
+  <p class="av">Nunca ve el precio, la forma de pago ni la dirección.</p><h2>Tus datos</h2>`:''}
+  <label class="fl">${S.regalo?'Tu nombre <span class="mut">(saldrá en el regalo)</span>':'Nombre'}<input id="nom" autocomplete="name" value="${esc(F.nom)}" placeholder="¿A nombre de quién?"></label>
+  <label class="fl">${S.regalo?'Tu teléfono':'Teléfono'}<input id="tel" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel-national" value="${esc(F.tel)}" placeholder="10 dígitos"></label>
+  ${S.tipo==='domicilio'&&!S.regalo?`<label class="fl">Dirección de entrega<input id="dir" autocomplete="street-address" value="${esc(F.dir)}" placeholder="Calle, número, colonia"></label>
   <label class="fl">Referencias <span class="mut">(opcional)</span><input id="ref" value="${esc(F.ref)}" placeholder="Ej. portón negro"></label>`:''}
   <label class="op re"><input type="checkbox" id="rec" ${S.rec?'checked':''}>Recordar mis datos en este teléfono</label>
   ${S.tipo==='domicilio'?'<p class="av">El costo de envío se confirma antes de aceptar tu pedido.</p>':`<p class="av"><b>${s.n}</b><br>${s.txt}, ${h12(s.abre)} a ${h12(s.cierra)}</p>`}
@@ -180,16 +198,38 @@ const vis={
   <div class="sg" role="group" aria-label="¿Para cuándo?">${[['asap','Lo antes posible'],['prog','Programar']].map(([k,t])=>`<label><input type="radio" name="cuando" value="${k}" ${modo===k?'checked':''} ${k==='asap'&&!ya?'disabled':''}>${t}</label>`).join('')}</div>
   ${modo==='prog'?`<div style="margin-top:16px"><div class="dy" role="group" aria-label="Día">${D.map(f=>{const d=new Date(f+'T00:00:00Z'),t=diaTxt(f);return`<button type="button" data-dia="${f}" class="${f===S.dia?'on':''}" aria-pressed="${f===S.dia}" aria-label="${t}">${/^(Hoy|Mañana)/.test(t)?t:DIA[d.getUTCDay()].slice(0,3)}<b>${d.getUTCDate()}</b>${MES[d.getUTCMonth()]}</button>`}).join('')}</div>
   <div class="hr" role="group" aria-label="Hora">${H.map(m=>`<button type="button" data-hora="${m}" class="${m===S.hora?'on':''}" aria-pressed="${m===S.hora}">${h12(m)}</button>`).join('')}</div></div>`:''}
-  <h2>¿Cómo quieres pagar?</h2>${[['tarjeta','VISA','Tarjeta, Apple Pay o Google Pay','Pago seguro con Stripe'],['transferencia','SPEI','Transferencia','Desde la app de tu banco'],['efectivo','$','Efectivo','Pagas al recibir tu pedido']].map(([k,i,t,d])=>`<label class="op pm"><input type="radio" name="pago" value="${k}" ${S.pago===k?'checked':''}><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></label>`).join('')}
-  ${S.pago==='efectivo'?'':`<p class="av">${S.pago==='tarjeta'?'Aquí irá el formulario seguro de tarjeta. En este prototipo no se piden datos.':'Aquí irán los datos de la cuenta de la sucursal.'}</p>`}</div>
+  <h2>¿Cómo quieres pagar?</h2>${[['tarjeta','VISA','Tarjeta, Apple Pay o Google Pay','Pago seguro con Stripe'],['transferencia','SPEI','Transferencia','Desde la app de tu banco'],['efectivo','$','Efectivo','Pagas al recibir tu pedido']].filter(x=>!sinEfe||x[0]!=='efectivo').map(([k,i,t,d])=>`<label class="op pm"><input type="radio" name="pago" value="${k}" ${S.pago===k?'checked':''}><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></label>`).join('')}
+  ${sinEfe?'<p class="mut sm" style="margin-top:10px">Sin efectivo, para que quien lo recibe no tenga que pagar.</p>':''}${S.pago==='efectivo'?'':`<p class="av">${S.pago==='tarjeta'?'Aquí irá el formulario seguro de tarjeta. En este prototipo no se piden datos.':'Aquí irán los datos de la cuenta de la sucursal.'}</p>`}</div>
   <aside class="rs"><h2>Tu pedido</h2>${lineas(S.cart)}<div class="to"><span>Total</span><span>${mx(total())}</span></div>${S.tipo==='domicilio'?'<p class="mut sm">Más envío</p>':''}<p class="er" id="er" role="alert"></p><button class="btn">Confirmar pedido</button><p class="mut sm" style="margin-top:12px">${s.n}, ${cuandoTxt()}</p></aside></form>`;
   scrollTo(0,y) },
+ regalo(){const g=G,h=$('#v-regalo');
+  if(!g.abierto){h.innerHTML=`<div class="rg"><h1>${esc(g.p)}, tienes un regalo</h1><p>${esc(g.d)} te mandó algo de Matilda.</p><button class="caja" data-abre aria-label="Abrir el regalo">${CAJA}</button><p class="mut">Toca la caja para abrirlo</p>${g.previa?'<button class="bk" data-ir="pedido">‹ Volver a mi pedido</button>':''}</div>`;return}
+  const E=['Pedido recibido','En preparación',g.t?'En camino':'Listo en '+SUCURSALES[g.s].n,'Entregado'];
+  h.innerHTML=`<div class="rg"><div class="nota"><h1>${esc(g.m||'Un detalle para ti')}</h1><p>De parte de ${esc(g.d)}</p></div>
+  ${g.i?`<div class="que">${g.i.map(([q,id,v])=>{const p=P(id),x=p.v[v];return`<figure>${foto(p,x.img||p.img)}<figcaption>${q>1?q+' × ':''}${p.n}<small>${x.k}</small></figcaption></figure>`}).join('')}</div>`:'<p><b>Es una sorpresa.</b> Lo descubres cuando llegue.</p>'}
+  <p style="margin-top:28px">${g.paso===3?'¡Que lo disfrutes!':(g.t?'Llega ':'Estará listo ')+(g.h==null?'lo antes posible':(t=>/^(Hoy|Mañana)/.test(t)?t.toLowerCase():'el '+t)(diaTxt(g.f))+' a las '+h12(g.h))}</p>
+  <ol class="ps">${E.map((t,i)=>`<li class="${i<=g.paso?'ok':''}" ${i===g.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
+  ${g.paso<3?'<button class="btn l" data-gpaso>Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">Seguimiento de demostración. En el sistema real avanza solo.</p>':''}
+  ${g.previa?'<button class="bk" data-ir="pedido" style="margin-top:16px">‹ Volver a mi pedido</button>':'<button class="bk" data-ir="inicio" style="margin-top:16px">Conocer Matilda</button>'}</div>` },
  pedido(){const o=S.pedido,E=['Pedido recibido','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger','Entregado'];
-  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin"><h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p></div>`:`<h1>Gracias, ${esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?'Te lo llevamos':'Recógelo en '+o.suc} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):(/^(Hoy|Mañana)/.test(o.dia)?o.dia.toLowerCase():'el '+o.dia)+' a las '+h12(o.hora)}.</p>
-  <ol class="ps">${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
+  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin">${o.reg?`<h1>¡${esc(o.reg.p)} ya tiene su regalo!</h1><p>Tu pedido ${o.no} fue entregado.</p>`:`<h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p>`}</div>`:`<h1>Gracias, ${esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?(o.reg?`Se lo llevamos a ${esc(o.reg.p)}`:'Te lo llevamos'):'Recógelo en '+o.suc} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):(/^(Hoy|Mañana)/.test(o.dia)?o.dia.toLowerCase():'el '+o.dia)+' a las '+h12(o.hora)}.</p>
+  ${o.reg?comparte(o):''}<ol class="ps">${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
   <button class="btn l" data-paso style="max-width:340px">Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">En el sistema real, la sucursal lo mueve desde su panel.</p>`}</div>
   <div><aside class="rs" style="position:static"><h2>Resumen</h2>${lineas(o.cart)}<div class="to"><span>Total</span><span>${mx(o.total)}</span></div><p class="mut sm">Pago con ${o.pago}${o.tipo==='domicilio'?', más envío':''}</p><button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></aside>${ayuda(o)}</div></div>` }
 };
+/* ---------- regalo: todo viaja dentro del link, sin precio, teléfono ni dirección ---------- */
+const CAJA='<svg viewBox="0 0 200 190" aria-hidden="true"><g class="cuerpo"><path d="M24 84h152v88a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12z" fill="#0241f6"/><path d="M24 84h152v14H24z" fill="#0130bd"/><path d="M86 84h28v100H86z" fill="#fff"/></g><g class="tapa"><rect x="12" y="52" width="176" height="36" rx="9" fill="#0241f6"/><path d="M86 52h28v36H86z" fill="#fff"/><path d="M100 50C84 8 40 6 42 30c1 16 34 21 58 20zM100 50c16-42 60-44 58-20-1 16-34 21-58 20z" fill="#fff" stroke="#0241f6" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="49" r="10" fill="#fff" stroke="#0241f6" stroke-width="6"/></g></svg>';
+let G=null;
+const cod=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function leeRegalo(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),tx=(v,n)=>String(v||'').slice(0,n);
+  if(!o.p||!o.d||!SUCURSALES[o.s]||!/^\d{4}-\d\d-\d\d$/.test(o.f))return null;
+  const i=Array.isArray(o.i)?o.i.filter(x=>Array.isArray(x)&&P(x[1])?.v[x[2]]).slice(0,20).map(x=>[Math.min(50,Math.max(1,x[0]|0)),x[1],x[2]]):null;
+  return{p:tx(o.p,40),d:tx(o.d,40),m:tx(o.m,160),t:o.t?1:0,s:o.s,f:o.f,h:Number.isInteger(o.h)&&o.h>=0&&o.h<1440?o.h:null,i:i?.length?i:null,paso:0}}catch(e){return null}}
+const datosRegalo=o=>({p:o.reg.p,d:o.nom.slice(0,40),m:o.reg.m,t:o.tipo==='domicilio'?1:0,s:SUCURSALES.findIndex(s=>s.n===o.suc),f:o.f,h:o.hora,i:o.reg.sorp?null:o.cart.map(l=>[l.q,l.id,l.v])});
+const linkRegalo=o=>(self===top?location.href.split('#')[0]:SITIO)+'#regalo='+cod(datosRegalo(o));
+function comparte(o){const n=esc(o.reg.p),t=(o.reg.t||'').replace(/\D/g,'');
+  return`<div class="cm"><h2>Comparte el regalo con ${n}</h2><p>Verá tu mensaje${o.reg.sorp?', que es una sorpresa':''} y cómo va su pedido.</p><div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${t.length===10?'52'+t:''}?text=${encodeURIComponent(`${o.reg.p}, te mandé un regalo de Matilda 🎁 Ábrelo aquí: ${linkRegalo(o)}`)}">${WA}WhatsApp</a><button class="btn" data-copia>Copiar link</button></div><div id="lk" style="margin:0" role="status"></div><button class="bk" data-previa>Ver cómo lo verá ${n}</button></div>`}
+
 /* ayuda: cambia según el momento del pedido; el teléfono sale de menu.js */
 const WA='<svg width="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 function ayuda(o){const t=(SUCURSALES.find(s=>s.n===o.suc)?.tel||'').replace(/\D/g,'').slice(-10),
@@ -210,14 +250,14 @@ function confeti(x,y,n,f=1){if(quieto.matches)return;const c=$('#confeti'),k=c.g
 
 let V='';
 function ir(v,cambia=true){
-  if(v!=='inicio'&&!suc())v='inicio';if(v==='pago'&&!S.cart.length)v='menu';if(v==='pedido'&&!S.pedido)v='menu';
+  if(v==='regalo'&&!G)v='inicio';if(v!=='inicio'&&v!=='regalo'&&!suc())v='inicio';if(v==='pago'&&!S.cart.length)v='menu';if(v==='pedido'&&!S.pedido)v='menu';
   if(!vis[v])v=S.suc?'menu':'inicio';
   const otra=V!==v;V=v;for(const k in vis)$('#v-'+k).hidden=k!==v;
-  $('#top').hidden=v==='inicio';$('#chips').hidden=v!=='menu';$('#suc').hidden=v==='pago'||v==='pedido';
+  $('#top').hidden=v==='inicio';$('#chips').hidden=v!=='menu';$('#suc').hidden=v!=='menu';
   if(suc())$('#suc').innerHTML=`${suc().n}<span class="sm" style="display:block;font-weight:400">Cambiar sucursal</span>`;
   vis[v]();barra();if(otra)scrollTo(0,0);if(cambia&&location.hash!=='#'+v)location.hash=v}
 function barra(){const n=cuantos();$('#cart').hidden=V!=='menu'||!n;$('#cart').innerHTML=`<span>Ver pedido (${n})</span><span>${mx(total())}</span>`;guardar()}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==V&&vis[h])ir(h,false)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWith('regalo=')){G=leeRegalo(h.slice(7));ir('regalo',false)}else if(h!==V&&vis[h])ir(h,false)});
 
 /* ---------- ventanas: producto y carrito ---------- */
 const dlg=$('#dlg'),abrir=h=>{dlg.innerHTML=`<button class="x" data-x aria-label="Cerrar">×</button><div class="dl">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
@@ -244,7 +284,8 @@ function carrito(msg=''){if(!S.cart.length){dlg.close();barra();return}
 
 /* ---------- acciones ---------- */
 const repinta=()=>{const x=$('.dy')?.scrollLeft||0;vis.pago();if($('.dy'))$('.dy').scrollLeft=x};
-const leer=()=>{for(const k of['nom','tel','dir','ref']){const e=$('#'+k);if(e)S.f[k]=e.value}};
+const CAMPOS=['nom','tel','dir','ref','rn','rt','rd','rr','rm'];
+const leer=()=>{for(const k of CAMPOS){const e=$('#'+k);if(e)S.f[k]=e.value}};
 document.addEventListener('click',ev=>{
   if(ev.target===dlg){dlg.close();return}
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
@@ -259,21 +300,26 @@ document.addEventListener('click',ev=>{
   else if(d.dia){leer();S.dia=d.dia;S.hora=null;repinta();$(`[data-dia="${d.dia}"]`).focus({preventScroll:true})}
   else if(d.hora){leer();S.hora=+d.hora;repinta();$(`[data-hora="${d.hora}"]`).focus({preventScroll:true})}
   else if('paso' in d){S.pedido.paso++;guardar();vis.pedido();if(S.pedido.paso===3){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
+  else if('abre' in d){if(G.abierto)return;G.abierto=true;b.classList.add('abre');const q=b.getBoundingClientRect();confeti(q.left+q.width/2,q.top+q.height*.4,130,1.2);setTimeout(()=>{if(V==='regalo'){vis.regalo();scrollTo(0,0)}},quieto.matches?0:750)}
+  else if('gpaso' in d){G.paso++;const y=scrollY;vis.regalo();scrollTo(0,y);if(G.paso===3){confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
+  else if('previa' in d){G={...leeRegalo(cod(datosRegalo(S.pedido))),paso:S.pedido.paso,previa:true};ir('regalo')}
+  else if('copia' in d){const l=linkRegalo(S.pedido),no=()=>{$('#lk').innerHTML='<input readonly aria-label="Link del regalo">';const i=$('#lk input');i.value=l;i.select()};navigator.clipboard?navigator.clipboard.writeText(l).then(()=>{b.textContent='Link copiado'},no):no()}
   else if('sintel' in d)$('#nu').textContent='En el prototipo aún no hay teléfono. Aquí se abrirá el contacto con la sucursal.';
   else if('nuevo' in d)ir('inicio');
 });
 dlg.addEventListener('input',()=>{if($('#add'))pinta()});
-document.addEventListener('input',e=>{if(['nom','tel','dir','ref'].includes(e.target.id)){leer();guardar();e.target.removeAttribute('aria-invalid');$('#er').textContent=''}});
-document.addEventListener('change',e=>{const n=e.target.name;if(e.target.id==='rec'){S.rec=e.target.checked;guardar();return}if(['tipo','pago','cuando'].includes(n)){leer();S[n]=e.target.value;repinta();$(`[name=${n}]:checked`).focus({preventScroll:true})}});
+document.addEventListener('input',e=>{if(CAMPOS.includes(e.target.id)){leer();guardar();e.target.removeAttribute('aria-invalid');$('#er').textContent=''}});
+document.addEventListener('change',e=>{const n=e.target.name;if(e.target.id==='reg'){leer();S.regalo=e.target.checked;repinta();$('#reg').focus({preventScroll:true});return}if(e.target.id==='rec'){S.rec=e.target.checked;guardar();return}if(['tipo','pago','cuando','sorp'].includes(n)){leer();S[n]=e.target.value;repinta();$(`[name=${n}]:checked`).focus({preventScroll:true})}});
 document.addEventListener('submit',e=>{e.preventDefault();leer();
-  const m=[['nom',S.f.nom?.trim(),'Escribe tu nombre.'],['tel',(S.f.tel||'').replace(/\D/g,'').length===10,'El teléfono debe tener 10 dígitos.'],['dir',S.tipo!=='domicilio'||S.f.dir?.trim(),'Escribe la dirección de entrega.']].find(x=>!x[1]);
+  const diez=t=>(t||'').replace(/\D/g,'').length===10,D=S.tipo==='domicilio',R=S.regalo,F=S.f;
+  const m=[['rn',!R||F.rn?.trim(),'Escribe el nombre de quien recibe el regalo.'],['rt',!R||!D||diez(F.rt),'El teléfono de quien lo recibe debe tener 10 dígitos.'],['rd',!R||!D||F.rd?.trim(),'Escribe la dirección de quien lo recibe.'],['nom',F.nom?.trim(),'Escribe tu nombre.'],['tel',diez(F.tel),'Tu teléfono debe tener 10 dígitos.'],['dir',!D||R||F.dir?.trim(),'Escribe la dirección de entrega.']].find(x=>!x[1]);
   $$('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
   if(m){$('#er').textContent=m[2];const i=$('#'+m[0]);i.setAttribute('aria-invalid','true');i.focus();return}
   const ya=$('[name=cuando]:checked').value==='asap';
   if(ya&&!puedeYa()){vis.pago();$('#er').textContent='La sucursal ya no alcanza a prepararlo hoy. Revisa el día y la hora.';return}
   if(!ya&&!horas(suc(),S.dia).includes(S.hora)){vis.pago();$('#er').textContent='Ese horario ya pasó. Te pusimos el siguiente disponible.';return}
-  S.pedido={no:'M-'+(1000+Math.floor(Math.random()*9000)),paso:0,nom:S.f.nom.trim(),tipo:S.tipo,suc:suc().n,dia:diaTxt(S.dia),hora:ya?null:S.hora,pago:S.pago,total:total(),cart:S.cart};
-  S.cart=[];S.dia=S.hora=null;ir('pedido')});
+  S.pedido={no:'M-'+(1000+Math.floor(Math.random()*9000)),paso:0,nom:S.f.nom.trim(),tipo:S.tipo,suc:suc().n,dia:diaTxt(S.dia),hora:ya?null:S.hora,f:ya?ymd(local()):S.dia,reg:R?{p:F.rn.trim(),t:D?F.rt:'',m:(F.rm||'').trim(),sorp:S.sorp==='sorpresa'}:null,pago:S.pago,total:total(),cart:S.cart};
+  S.cart=[];S.dia=S.hora=null;S.regalo=false;for(const k of['rn','rt','rd','rr','rm'])delete S.f[k];ir('pedido')});
 /* categorías: al tocar una se queda marcada; al deslizar con el dedo, se marca la que está a la vista */
 let tk=0,fija=false;
 function marca(id){const n=$('#chips'),b=n.querySelector(`[data-cat="${id}"]`);if(!b||b.classList.contains('on'))return;
@@ -281,7 +327,8 @@ function marca(id){const n=$('#chips'),b=n.querySelector(`[data-cat="${id}"]`);i
 for(const e of['wheel','touchmove','keydown','pointerdown'])addEventListener(e,()=>{fija=false},{passive:true});
 addEventListener('scroll',()=>{if(V!=='menu'||fija||tk)return;tk=requestAnimationFrame(()=>{tk=0;if(V!=='menu'||fija)return;const L=$$('.cat'),fin=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
   const c=fin?L.at(-1):L.filter(x=>x.getBoundingClientRect().top<170).pop()||L[0];if(c)marca(c.id.slice(4))})},{passive:true});
-ir(location.hash.slice(1)||(S.cart.length?'menu':'inicio'));
+const h0=location.hash.slice(1);
+if(h0.startsWith('regalo=')){G=leeRegalo(h0.slice(7));ir(G?'regalo':'inicio',!G)}else ir(h0||(S.cart.length?'menu':'inicio'));
 }
 </script>
 </body>

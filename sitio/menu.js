@@ -8,6 +8,7 @@
 //   suc = sucursales donde se vende (si no está, se vende en todas)
 //   add = añadidos permitidos · foam = acepta cold foam · pide = pregunta de texto
 
+const SITIO = 'https://matilda-prototipo.pizzas.workers.dev/';   // dirección pública, para el link de los regalos
 const ANTICIPO_HORAS = 24;   // SUPUESTO: falta que Matilda confirme la anticipación
 const PREPARAR_MIN = 30;     // SUPUESTO: tiempo mínimo para lo que sale el mismo día
 
