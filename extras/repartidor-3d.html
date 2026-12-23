@@ -1,5 +1,5 @@
 <!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script><script type="module">
-<!-- Escena 3D (three.js 0.170) con la que se generó sitio/fotos/repartidor.webp. No se publica; sirve para volver a hacer la animación. -->
+<!-- Escena 3D (three.js 0.170) con la que se generó sitio/fotos/repartidor-hormiga.webp. No se publica; sirve para volver a hacer la animación. -->
 import * as T from 'three';import {RoundedBoxGeometry as RB} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
 const W=1200,H=900,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;document.body.append(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#0a4bff');
@@ -16,10 +16,10 @@ const LT=8,mundo=new T.Group();S.add(mundo);
 const arbol=(p,x,z,e)=>{const a=new T.Group();a.position.set(x,0,z);a.scale.setScalar(e);a.rotation.y=x*3;[[.95,.95,.55],[.74,.85,1.15],[.5,.75,1.72]].forEach(([r,h,y])=>{const o=add(a,new T.ConeGeometry(r,h,28),m('#255df5',.7),0,y,0)});add(a,new T.CylinderGeometry(.16,.18,.4,16),CL,0,.18,0);p.add(a)};
 for(let k=-2;k<=2;k++){const t=new T.Group();t.position.x=k*LT;mundo.add(t);
  for(let i=0;i<4;i++)add(t,rb(.95,.03,.17,.014),BL,i*2,.035,ZC-.55,0,false);
- for(let i=0;i<9;i++){const w=3.7/9,o=add(t,new T.CylinderGeometry(1,1,w,32,1),i%2?NV:AM,3.2,.0,ZC-1.85+w*(i+.5));o.rotation.x=Math.PI/2;o.scale.set(.36,1,.2)}
+ for(let i=0;i<9;i++){const w=3.7/9,o=add(t,new T.CylinderGeometry(1,1,w,32,1),i%2?NV:AM,3.2,.0,ZC-1.85+w*(i+.5));o.rotation.x=Math.PI/2;o.scale.set(.24,1,.115)}
  arbol(t,1.1,-4.3,1.15);arbol(t,4.9,-5.3,.85);arbol(t,3.9,3.6,1.05);arbol(t,6.3,2.5,.5)}
 // moto
-const V=new T.Group();S.add(V);const llanta=x=>{const w=new T.Group();w.position.set(x,.4,0);V.add(w);const t=new T.Mesh(new T.TorusGeometry(.27,.14,20,40),NV);t.castShadow=true;t.scale.z=1.25;w.add(t);const c=add(w,new T.CylinderGeometry(.19,.19,.3,28),BL);c.rotation.x=Math.PI/2;for(const s of[-1,1])for(let i=0;i<3;i++){const q=add(w,new T.SphereGeometry(.035,12,8),AZ,Math.cos(i*2.094)*.11,Math.sin(i*2.094)*.11,s*.15,0,false)}return w};
+const E=.5,V=new T.Group();V.scale.setScalar(E);S.add(V);const llanta=x=>{const w=new T.Group();w.position.set(x,.4,0);V.add(w);const t=new T.Mesh(new T.TorusGeometry(.27,.14,20,40),NV);t.castShadow=true;t.scale.z=1.25;w.add(t);const c=add(w,new T.CylinderGeometry(.19,.19,.3,28),BL);c.rotation.x=Math.PI/2;for(const s of[-1,1])for(let i=0;i<3;i++){const q=add(w,new T.SphereGeometry(.035,12,8),AZ,Math.cos(i*2.094)*.11,Math.sin(i*2.094)*.11,s*.15,0,false)}return w};
 const ra=llanta(-.95),rd=llanta(1.05);
 add(V,rb(1.5,.66,.86,.31),BL,-.72,.86,0);add(V,rb(1.25,.2,.74,.09),BL,.25,.56,0);
 add(V,rb(.24,1.15,.84,.115),BL,.8,1.04,0,.24);add(V,rb(.8,.34,.44,.165),AZ,1.08,.79,0,-.12);
@@ -40,13 +40,13 @@ const vs=add(K,new T.SphereGeometry(.695,48,24,Math.PI-1.25,2.5,1.2,.62),VI,0,.5
 const fj=add(K,new T.TorusGeometry(.665,.045,12,64,2.6),BL,0,.5,0);fj.rotation.z=.75;fj.scale.set(1.02,.97,1.6);
 const h=new T.Shape();h.moveTo(0,-.13);h.bezierCurveTo(-.24,.02,-.16,.19,0,.08);h.bezierCurveTo(.16,.19,.24,.02,0,-.13);const co=add(K,new T.ExtrudeGeometry(h,{depth:.03,bevelSize:.012,bevelThickness:.012,bevelSegments:3}),BL,-.2,.42,.63);co.rotation.y=-.3;
 // cámara isométrica
-const a=W/H,s=3.7,cam=new T.OrthographicCamera(-s*a,s*a,s,-s,.1,60);cam.position.set(-7.2,9,11);cam.lookAt(0,.95,-.2);
+const a=W/H,s=3.35,cam=new T.OrthographicCamera(-s*a,s*a,s,-s,.1,60);cam.position.set(-7.2,9,11);cam.lookAt(.1,.3,-.35);
 // movimiento: resortes calculados hasta que el ciclo se repite igual
-const TT=2.6,N=78,sub=20,dt=TT/N/sub,tope=x=>{const d=((x-3.2+LT*100.5)%LT)-LT/2;return Math.abs(d)<.62?.27*(Math.cos(Math.PI*d/.62)+1)/2:0};
-const pose=t=>{const x=t/TT*LT,f=tope(x+1.05),r=tope(x-.95);return[(f+r)/2,Math.atan((f-r)/2)]};
+const TT=2.6,N=78,sub=20,dt=TT/N/sub,tope=x=>{const d=((x-3.2+LT*100.5)%LT)-LT/2;return Math.abs(d)<.38?.16*(Math.cos(Math.PI*d/.38)+1)/2:0};
+const pose=t=>{const x=t/TT*LT,f=tope(x+1.05*E),r=tope(x-.95*E);return[(f+r)/2,Math.atan((f-r)/2/E)]};
 const mk=(k,c)=>({v:0,y:0,k,c}),st={p:mk(260,11),c:mk(330,10),h:mk(210,9),rp:mk(170,8),rc:mk(260,9)},F=[];
 for(let l=0;l<5;l++)for(let i=0;i<N*sub;i++){const t=i*dt,[y,rz]=pose(t),go=(q,o)=>{q.v+=((o-q.y)*q.k-q.v*q.c)*dt;q.y+=q.v*dt};go(st.p,y);go(st.c,y);go(st.h,st.p.y);go(st.rp,rz);go(st.rc,rz);
  if(l===4&&i%sub===0)F.push({y,rz,p:st.p.y-y,c:st.c.y-y,h:st.h.y-st.p.y,rp:st.rp.y-rz,rc:st.rc.y-rz})}
-window.N=N;window.cuadro=i=>{const q=F[i],x=i/N*LT;mundo.position.x=-x;V.position.y=q.y;V.rotation.z=q.rz;ra.rotation.z=rd.rotation.z=-i/N*Math.PI*2*4;P.position.y=1.28+Math.max(-.05,q.p*.9);P.rotation.z=q.rp*.8;C.position.y=1.28+Math.max(-.01,q.c*.9);C.rotation.z=q.rc*.6;K.position.y=.72+q.h*.35;K.rotation.z=q.rp*.9;pz.scale.y=.92+q.p*.25;R.render(S,cam)};
+window.N=N;window.cuadro=i=>{const q=F[i],x=i/N*LT;mundo.position.x=-x;V.position.y=q.y;V.rotation.z=q.rz;ra.rotation.z=rd.rotation.z=-i/N*Math.PI*2*6;P.position.y=1.28+Math.max(-.05,q.p*.9/E);P.rotation.z=q.rp*.8;C.position.y=1.28+Math.max(-.01,q.c*.9/E);C.rotation.z=q.rc*.6;K.position.y=.72+q.h*.35/E;K.rotation.z=q.rp*.9;pz.scale.y=.92+q.p*.25/E;R.render(S,cam)};
 cuadro(0);window.listo=true;
 </script>
