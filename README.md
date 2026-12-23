@@ -2,14 +2,16 @@
 
 Prototipo de tienda en línea para Matilda, Tarta Vasca & Croissant, con tres sucursales: Plaza Turquesa, Plaza Villas y Plaza Cibeles.
 
-**Por ahora solo es el front end.** No cobra, no envía pedidos y no usa base de datos: el pago y el seguimiento son simulados.
+**El menú ya se lee de Supabase.** Los pedidos, el pago y el seguimiento siguen siendo simulados: no se cobra ni se guarda nada.
 
 ## Archivos
 
 | Archivo | Qué es |
 | --- | --- |
 | `sitio/index.html` | La tienda: sucursal, menú, carrito, pago y seguimiento |
-| `sitio/menu.js` | Productos, precios, horarios y anticipación. **Los cambios de menú se hacen aquí** |
+| `sitio/datos.js` | Conexión con Supabase: de ahí salen menú, precios, sucursales y horarios |
+| `sitio/menu.js` | Copia de respaldo del menú, solo si Supabase no responde |
+| `sql/` | La base de datos, paso por paso. Se corren en orden, una sola vez, en Supabase → SQL Editor |
 | `extras/repartidor-3d.html` | Escena 3D con la que se hizo la animación del repartidor (no se publica) |
 | `sitio/manifest.json`, `sitio/icono-*.png` | Nombre e ícono al agregar la página a la pantalla de inicio |
 | `sitio/fotos/` | Logo y fotos recortadas del menú |

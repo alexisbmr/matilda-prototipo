@@ -1,5 +1,6 @@
 // MENÚ DE MATILDA · prototipo
-// Aquí se cambian productos, precios y horarios. Después esto vivirá en Supabase.
+// COPIA DE RESPALDO: el menú real se lee de Supabase (ver datos.js).
+// Esto solo se usa si la base de datos no responde.
 //
 // Producto: id, cat (categoría), n (nombre), d (descripción), img (foto), tag (etiqueta)
 //   v = presentaciones: k (nombre), p (precio), img (foto propia)
@@ -9,8 +10,8 @@
 //   add = añadidos permitidos · foam = acepta cold foam · pide = pregunta de texto
 
 const SITIO = 'https://matilda-prototipo.pizzas.workers.dev/';   // dirección pública, para el link de los regalos
-const ANTICIPO_HORAS = 24;   // SUPUESTO: falta que Matilda confirme la anticipación
-const PREPARAR_MIN = 30;     // SUPUESTO: tiempo mínimo para lo que sale el mismo día
+let ANTICIPO_HORAS = 24;   // SUPUESTO: falta que Matilda confirme la anticipación
+let PREPARAR_MIN = 30;     // SUPUESTO: tiempo mínimo para lo que sale el mismo día
 
 // dias: 0 = domingo … 6 = sábado · tel: 10 dígitos, para WhatsApp y llamadas (POR AGREGAR)
 const SUCURSALES = [
