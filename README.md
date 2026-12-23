@@ -10,6 +10,7 @@ Prototipo de tienda en línea para Matilda, Tarta Vasca & Croissant, con tres su
 | --- | --- |
 | `sitio/index.html` | La tienda: sucursal, menú, carrito, pago y seguimiento |
 | `sitio/menu.js` | Productos, precios, horarios y anticipación. **Los cambios de menú se hacen aquí** |
+| `sitio/manifest.json`, `sitio/icono-*.png` | Nombre e ícono al agregar la página a la pantalla de inicio |
 | `sitio/fotos/` | Logo y fotos recortadas del menú |
 
 ## Cómo verlo
