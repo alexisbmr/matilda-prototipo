@@ -112,6 +112,7 @@ acomoda();
 async function recarga(){await vigente();const ok=await cargarMenu();if(YO.sucursal_id)SUCURSALES.splice(0,SUCURSALES.length,...SUCURSALES.filter(s=>s.id===YO.sucursal_id));acomoda();return ok}
 const P=id=>PRODUCTOS.find(p=>p.id===id),S={suc:SUCURSALES[0].id,tab:'pedidos',fil:'activos',cal:false,mes:ymd().slice(0,7),dia:ymd(),q:'',hecho:new Set((()=>{try{return JSON.parse(localStorage.getItem('matilda_hecho'))||[]}catch(e){return[]}})())};
 const suc=()=>SUCURSALES.find(s=>s.id===S.suc);
+try{const x=JSON.parse(localStorage.getItem('matilda_vista'))||{};if(SUCURSALES.some(s=>s.id===x.suc))S.suc=x.suc;if(x.tab)S.tab=x.tab;S.cal=!!x.cal}catch(e){}
 
 /* ---------- pedidos de ejemplo: después vendrán de Supabase ---------- */
 let num=1040;const ahora=()=>{const d=new Date(Date.now()-OFF);return d.getUTCHours()*60+d.getUTCMinutes()};
@@ -234,7 +235,7 @@ function vHorario(){const s=suc(),n=ahora(),h=s.h[D(ymd()).getUTCDay()],cer=s.ci
 const TAB=[['pedidos','Pedidos',vPedidos],['dia','Por día',vDia],['menu','Menú',vMenu],...(JEFE?[['horario','Horario',vHorario]]:[])];
 function pintaNav(){const n=mios().filter(o=>o.estado==='nuevo').length;$('#nav').innerHTML=TAB.map(([k,t])=>`<button data-tab="${k}" class="${k===S.tab?'on':''}" ${k===S.tab?'aria-current="page"':''}>${t}${k==='pedidos'&&n?`<i>${n}</i>`:''}</button>`).join('');
   $('#suc').innerHTML=SUCURSALES.map(s=>{const m=L.filter(o=>o.suc===s.id&&o.estado==='nuevo').length;return`<option value="${s.id}" ${s.id===S.suc?'selected':''}>${esc(s.n)}${m?` (${m})`:''}</option>`}).join('')}
-function pinta(){pintaNav();
+function pinta(){pintaNav();try{localStorage.setItem('matilda_vista',JSON.stringify({suc:S.suc,tab:S.tab,cal:S.cal}))}catch(e){}
   const dx=$('.dy')?.scrollLeft||0;$('#v').innerHTML=(falla?'<p class="co2" style="margin-bottom:12px">Sin conexión. Los pedidos pueden no estar al día.</p>':'')+TAB.find(x=>x[0]===S.tab)[2]();if($('.dy'))$('.dy').scrollLeft=dx}
 const dlg=$('#dlg'),abrir=h=>{dlg.innerHTML=`<button class="x" data-x aria-label="Cerrar">×</button><div class="dl">${h}</div>`;if(!dlg.open){dlg.showModal();dlg.scrollTop=0}};
 let rt=0,des=null;function aviso(t,f){const e=$('#to');des=f||null;e.innerHTML=`<span>${esc(t)}</span>${f?'<button data-des>Deshacer</button>':''}`;e.style.display='';e.hidePopover?.();e.showPopover?.();clearTimeout(rt);rt=setTimeout(()=>{e.hidePopover?.();e.style.display='none'},6000)}
@@ -284,7 +285,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   else if(t.id==='e-cat')$('#nc').hidden=t.value!=='+';else if(t.id==='e-foto')$('#fp .th').classList.toggle('f',t.checked);
   else if(d.hd){const s=suc();if(t.checked)s.h[d.hd]=Object.values(s.h)[0]?.slice()||['09:00','18:00'];else delete s.h[d.hd];pinta()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#lm').innerHTML=listaMenu()}});
-const h0=location.hash.slice(1);if(TAB.some(t=>t[0]===h0))S.tab=h0;pinta();
+const h0=location.hash.slice(1);if(TAB.some(t=>t[0]===h0))S.tab=h0;if(!TAB.some(t=>t[0]===S.tab))S.tab='pedidos';pinta();if(S.tab==='dia'&&S.cal)traeMes();
 setInterval(()=>{if(S.tab==='pedidos'&&!dlg.open)pinta()},6e4);
 if(CONECTADO){traePedidos();let vivo=false,n=0,tp=0;
   const marca=ok=>{vivo=ok;const e=$('#vivo');e.hidden=false;e.className='vi'+(ok?' on':'');e.textContent=ok?'En vivo':'Reconectando…'};
