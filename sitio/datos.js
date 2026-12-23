@@ -62,3 +62,38 @@ async function cargarMenu() {
     return false;
   } finally { clearTimeout(reloj); }
 }
+
+// ---------- Avisos al instante ----------
+// Una conexión abierta por la que Supabase avisa "algo cambió". Si falla, se reintenta sola,
+// y mientras tanto las páginas preguntan cada pocos segundos.
+let SB = null, cargaSB = null;
+const libSB = () => cargaSB ??= new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+  s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV'; s.crossOrigin = 'anonymous';
+  s.onload = () => ok(SB = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }));
+  s.onerror = () => { cargaSB = null; s.remove(); no(new Error('sin librería')); };
+  document.head.append(s);
+});
+// nombre del canal, qué escuchar en él, y a quién avisarle si está conectado. Regresa cómo dejar de escuchar.
+function escuchar(nombre, arma, estado) {
+  let canal = null, fin = false, reloj = 0;
+  const conecta = async () => {
+    if (fin) return;
+    try {
+      const c = await libSB();
+      if (LLAVE_PANEL) await c.realtime.setAuth(LLAVE_PANEL);
+      if (fin) return;
+      const este = canal = arma(c.channel(nombre));
+      este.subscribe(st => {
+        if (fin || este !== canal) return;
+        if (st === 'SUBSCRIBED') return estado(true);
+        canal = null; estado(false); c.removeChannel(este);
+        clearTimeout(reloj); reloj = setTimeout(conecta, 5000);
+      });
+    } catch (e) { estado(false); reloj = setTimeout(conecta, 15000); }
+  };
+  conecta();
+  return () => { fin = true; clearTimeout(reloj); const c = canal; canal = null; if (c) SB.removeChannel(c); };
+}
+const alCambiar = (canal, tabla, f) => canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla }, f);

@@ -254,15 +254,16 @@ async function abreRegalo(h,previa){if(!h.startsWith('t.')){G=leeRegalo(h);if(G&
   try{G=await traeRegalo(h.slice(2));if(G&&previa)Object.assign(G,previa);if(!G)throw new Error('Este link de regalo ya no existe.');ir('regalo',!!previa)}
   catch(x){ir('inicio');abrir(`<h2 id="dt">No pudimos abrir el regalo</h2><p style="margin-top:8px">${esc(x.message)}</p><div class="ft"><button class="btn" data-x>Entendido</button></div>`)}}
 function festeja(){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}
-async function refresca(){if(document.visibilityState!=='visible')return;try{
-  if(V==='pedido'&&S.pedido?.real&&S.pedido.paso!==3&&S.pedido.paso!==-1){const o=S.pedido,x=await pideFn('ver_pedido',{p_token:o.token});if(!x||o!==S.pedido)return;const n=aPaso(x.estado,x.tipo);if(n!==o.paso){o.paso=n;guardar();if(V==='pedido'){const y=scrollY;vis.pedido();scrollTo(0,y);if(n===2)verMoto();if(n===3)festeja()}}}
-  else if(V==='regalo'&&G?.real&&G.paso!==3){const g=G,x=await traeRegalo(g.tk);if(!x||g!==G||x.paso===g.paso)return;g.paso=x.paso;if(g.abierto&&V==='regalo'){const y=scrollY;vis.regalo();scrollTo(0,y);if(g.paso===2)verMoto();if(g.paso===3)festeja()}}
+let pide=0;
+async function refresca(){if(document.visibilityState!=='visible')return;const yo=++pide;try{
+  if(V==='pedido'&&S.pedido?.real&&S.pedido.paso!==3&&S.pedido.paso!==-1){const o=S.pedido,x=await pideFn('ver_pedido',{p_token:o.token});if(!x||o!==S.pedido||yo!==pide)return;const n=aPaso(x.estado,x.tipo);if(n!==o.paso){o.paso=n;guardar();if(V==='pedido'){const y=scrollY;vis.pedido();scrollTo(0,y);if(n===2)verMoto();if(n===3)festeja()}sigue()}}
+  else if(V==='regalo'&&G?.real&&G.paso!==3){const g=G,x=await traeRegalo(g.tk);if(!x||g!==G||yo!==pide||x.paso===g.paso)return;g.paso=x.paso;if(g.abierto&&V==='regalo'){const y=scrollY;vis.regalo();scrollTo(0,y);if(g.paso===2)verMoto();if(g.paso===3)festeja()}sigue()}
 }catch(e){}}
-/* menú al día: agotados y pausas cada 5 segundos; precios, fotos y horarios cada minuto */
+/* menú al día: agotados y pausas; precios, fotos y horarios cada minuto */
 const foto_=()=>JSON.stringify([PRODUCTOS,SUCURSALES,CATEGORIAS,ANADIDOS,COLD_FOAM,ANTICIPO_HORAS]);let ultimoTodo=Date.now(),viendo=false;
-async function alDia(todo){if(!CONECTADO||viendo||enviando||document.visibilityState!=='visible'||!['inicio','menu','pago'].includes(V))return;viendo=true;
+async function alDia(todo){if(!CONECTADO||viendo||enviando||document.visibilityState!=='visible'||!['inicio','menu','pago'].includes(V))return;viendo=true;if(todo===true)ultimoTodo=0;
   try{const antes=foto_();
-    if((todo||Date.now()-ultimoTodo>6e4)&&!dlg.open){await cargarMenu();ultimoTodo=Date.now()}
+    if(Date.now()-ultimoTodo>6e4&&!dlg.open){await cargarMenu();ultimoTodo=Date.now()}
     else{const [no,su]=await Promise.all([leerTabla('producto_sucursal?select=producto_id,sucursal_id&disponible=is.false'),leerTabla('sucursales?select=id,pausada')]);
       for(const p of PRODUCTOS)p.agotado=no.filter(x=>x.producto_id===p.id).map(x=>x.sucursal_id);for(const s of SUCURSALES)s.pausa=!!su.find(x=>x.id===s.id)?.pausada}
     if(foto_()===antes||enviando)return;
@@ -274,8 +275,14 @@ async function alDia(todo){if(!CONECTADO||viendo||enviando||document.visibilityS
     else if(t){if(V==='pago')$('#er').textContent=t;else if(S.cart.length)carrito(esc(t));else abrir(`<h2 id="dt">Tu pedido cambió</h2><p class="av">${esc(t)}</p><div class="ft"><button class="btn" data-x>Entendido</button></div>`)}
     else if(dlg.open&&$('#dlg [data-l]'))carrito();
   }catch(e){}finally{viendo=false}}
-setInterval(alDia,5000);document.addEventListener('visibilitychange',()=>alDia(true));
-setInterval(refresca,12000);document.addEventListener('visibilitychange',refresca);
+/* Supabase avisa cuando algo cambia; preguntar es solo el respaldo */
+let vivo=false,vivoP=false,tm=0,todoP=false,vuelta=0;
+function avisoMenu(todo){todoP||=todo;clearTimeout(tm);tm=setTimeout(()=>{if(viendo||enviando)return avisoMenu(false);const t=todoP;todoP=false;alDia(t)},120)}
+if(CONECTADO)setTimeout(()=>escuchar('tienda',c=>['producto_sucursal','productos','presentaciones','sucursales','horarios','dias_cerrados'].reduce((c,t)=>alCambiar(c,t,()=>avisoMenu(t!=='producto_sucursal')),c),ok=>{vivo=ok;if(ok)avisoMenu(false)}),500);
+let deja=null,sigo='';
+function sigue(){const t=V==='pedido'&&S.pedido?.real&&![3,-1].includes(S.pedido.paso)?S.pedido.token:V==='regalo'&&G?.real&&![3,-1].includes(G.paso)?G.tk:'';if(t===sigo)return;deja?.();sigo=t;vivoP=false;deja=t?escuchar('pedido-'+t,c=>c.on('broadcast',{event:'cambio'},()=>refresca()),ok=>{vivoP=ok;if(ok)refresca()}):null}
+setInterval(()=>{vuelta++;if(!vivo||vuelta%6===0)alDia();if(vuelta%(vivoP?6:2)===0)refresca()},5000);document.addEventListener('visibilitychange',()=>alDia(true));
+document.addEventListener('visibilitychange',refresca);
 function comparte(o){const n=esc(o.reg.p),t=(o.reg.t||'').replace(/\D/g,'');
   return`<div class="cm"><h2>Comparte el regalo con ${n}</h2><p>Verá tu mensaje${o.reg.sorp?', que es una sorpresa':''} y cómo va su pedido.</p><div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${t.length===10?'52'+t:''}?text=${encodeURIComponent(`${o.reg.p}, te mandé un regalo de Matilda 🎁 Ábrelo aquí: ${linkRegalo(o)}`)}">${WA}WhatsApp</a><button class="btn" data-copia>Copiar link</button></div><div id="lk" style="margin:0" role="status"></div><button class="bk" data-previa>Ver cómo lo verá ${n}</button></div>`}
 
@@ -306,7 +313,7 @@ function ir(v,cambia=true){
   const otra=V!==v;V=v;for(const k in vis)$('#v-'+k).hidden=k!==v;
   $('#top').hidden=v==='inicio';$('#chips').hidden=v!=='menu';$('#suc').hidden=v!=='menu';
   if(suc())$('#suc').innerHTML=`${esc(suc().n)}<span class="sm" style="display:block;font-weight:400">Cambiar sucursal</span>`;
-  vis[v]();ponMoto();barra();if(v==='pedido')refresca();if(otra)scrollTo(0,0);if(cambia&&location.hash!=='#'+v)location.hash=v}
+  vis[v]();ponMoto();barra();if(v==='pedido')refresca();sigue();if(otra)scrollTo(0,0);if(cambia&&location.hash!=='#'+v)location.hash=v}
 function barra(){const n=cuantos();$('#cart').hidden=V!=='menu'||!n;$('#cart').innerHTML=`<span>Ver pedido (${n})</span><span>${mx(total())}</span>`;guardar()}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWith('regalo='))abreRegalo(h.slice(7));else if(h!==V&&vis[h])ir(h,false)});
 
