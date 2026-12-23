@@ -2,14 +2,15 @@
 
 Prototipo de tienda en línea para Matilda, Tarta Vasca & Croissant, con tres sucursales: Plaza Turquesa, Plaza Villas y Plaza Cibeles.
 
-**El menú ya se lee de Supabase.** Los pedidos, el pago y el seguimiento siguen siendo simulados: no se cobra ni se guarda nada.
+**En pruebas.** El menú, los pedidos, los regalos y el seguimiento ya usan Supabase. Los pagos todavía no se cobran.
 
 ## Archivos
 
 | Archivo | Qué es |
 | --- | --- |
 | `sitio/index.html` | La tienda: sucursal, menú, carrito, pago y seguimiento |
-| `sitio/datos.js` | Conexión con Supabase: de ahí salen menú, precios, sucursales y horarios |
+| `sitio/panel.html` | Panel de la sucursal: pedidos, qué preparar por día, menú con fotos y horarios. Pide correo y contraseña |
+| `sitio/datos.js` | Conexión con Supabase: menú, horarios, pedidos, panel y fotos |
 | `sitio/menu.js` | Copia de respaldo del menú, solo si Supabase no responde |
 | `sql/` | La base de datos, paso por paso. Se corren en orden, una sola vez, en Supabase → SQL Editor |
 | `extras/repartidor-3d.html` | Escena 3D con la que se hizo la animación del repartidor (no se publica) |
@@ -19,6 +20,13 @@ Prototipo de tienda en línea para Matilda, Tarta Vasca & Croissant, con tres su
 ## Cómo verlo
 
 Abre `sitio/index.html` en el navegador. En internet lo publica Cloudflare (Worker `matilda-prototipo`): cada cambio en `main` se publica solo, y `wrangler.jsonc` le dice que use la carpeta `sitio/`.
+
+## Accesos al panel
+
+1. La cuenta (correo y contraseña) se crea en Supabase → Authentication → Users → Add user.
+2. El permiso está en la tabla `personal`: correo, nombre, rol (`dueno`, `gerente` o `personal`) y sucursal (vacía = todas).
+
+Hacen falta las dos cosas. Una cuenta sin renglón en `personal` no puede ver ni cambiar nada.
 
 ## Por confirmar con Matilda
 
