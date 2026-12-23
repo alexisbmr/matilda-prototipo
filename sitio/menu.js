@@ -11,11 +11,11 @@
 const ANTICIPO_HORAS = 24;   // SUPUESTO: falta que Matilda confirme la anticipación
 const PREPARAR_MIN = 30;     // SUPUESTO: tiempo mínimo para lo que sale el mismo día
 
-// dias: 0 = domingo … 6 = sábado
+// dias: 0 = domingo … 6 = sábado · tel: 10 dígitos, para WhatsApp y llamadas (POR AGREGAR)
 const SUCURSALES = [
-  { id: 'turquesa', n: 'Plaza Turquesa', sub: 'Croissant Society', dias: [0,2,3,4,5,6], txt: 'Martes a domingo', abre: '08:00', cierra: '14:00' },
-  { id: 'villas',   n: 'Plaza Villas',   sub: 'Sweet & Salty',     dias: [0,2,3,4,5,6], txt: 'Martes a domingo', abre: '15:00', cierra: '21:30' },
-  { id: 'cibeles',  n: 'Plaza Cibeles',  sub: 'Tartas Vascas',     dias: [0,1,2,3,4,5,6], txt: 'Lunes a domingo', abre: '11:00', cierra: '21:00' },
+  { id: 'turquesa', n: 'Plaza Turquesa', sub: 'Croissant Society', dias: [0,2,3,4,5,6], txt: 'Martes a domingo', abre: '08:00', cierra: '14:00', tel: '' },
+  { id: 'villas',   n: 'Plaza Villas',   sub: 'Sweet & Salty',     dias: [0,2,3,4,5,6], txt: 'Martes a domingo', abre: '15:00', cierra: '21:30', tel: '' },
+  { id: 'cibeles',  n: 'Plaza Cibeles',  sub: 'Tartas Vascas',     dias: [0,1,2,3,4,5,6], txt: 'Lunes a domingo', abre: '11:00', cierra: '21:00', tel: '' },
 ];
 
 const CATEGORIAS = [

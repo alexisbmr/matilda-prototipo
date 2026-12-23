@@ -27,6 +27,7 @@ Abre `sitio/index.html` en el navegador. En internet lo publica Cloudflare (Work
 
 ## Falta
 
+- Teléfono de cada sucursal (campo `tel` en `menu.js`), para WhatsApp y llamadas
 - Menú de croissants
 - Fotos de Tortuga, Dubai, Manzana, Fresas con Crema, Chocolate Semiamargo y Cookies & Cream
 - Fotos en mejor calidad de Brazo Gitano, Carrot Cake y Tiramisú
