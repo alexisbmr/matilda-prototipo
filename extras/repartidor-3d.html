@@ -1,5 +1,5 @@
 <!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script><script type="module">
-<!-- Escena 3D (three.js 0.170) con la que se generó sitio/fotos/repartidor-hormiga.webp. No se publica; sirve para volver a hacer la animación. -->
+<!-- Escena 3D (three.js 0.170) con la que se generó sitio/fotos/repartidor.mp4. No se publica; sirve para volver a hacer la animación. -->
 import * as T from 'three';import {RoundedBoxGeometry as RB} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
 const W=1200,H=900,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;document.body.append(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#0a4bff');
@@ -42,7 +42,7 @@ const h=new T.Shape();h.moveTo(0,-.13);h.bezierCurveTo(-.24,.02,-.16,.19,0,.08);
 // cámara isométrica
 const a=W/H,s=3.35,cam=new T.OrthographicCamera(-s*a,s*a,s,-s,.1,60);cam.position.set(-7.2,9,11);cam.lookAt(.1,.3,-.35);
 // movimiento: resortes calculados hasta que el ciclo se repite igual
-const TT=2.6,N=78,sub=20,dt=TT/N/sub,tope=x=>{const d=((x-3.2+LT*100.5)%LT)-LT/2;return Math.abs(d)<.38?.16*(Math.cos(Math.PI*d/.38)+1)/2:0};
+const TT=2.6,N=156,sub=10,dt=TT/N/sub,tope=x=>{const d=((x-3.2+LT*100.5)%LT)-LT/2;return Math.abs(d)<.38?.16*(Math.cos(Math.PI*d/.38)+1)/2:0};
 const pose=t=>{const x=t/TT*LT,f=tope(x+1.05*E),r=tope(x-.95*E);return[(f+r)/2,Math.atan((f-r)/2/E)]};
 const mk=(k,c)=>({v:0,y:0,k,c}),st={p:mk(260,11),c:mk(330,10),h:mk(210,9),rp:mk(170,8),rc:mk(260,9)},F=[];
 for(let l=0;l<5;l++)for(let i=0;i<N*sub;i++){const t=i*dt,[y,rz]=pose(t),go=(q,o)=>{q.v+=((o-q.y)*q.k-q.v*q.c)*dt;q.y+=q.v*dt};go(st.p,y);go(st.c,y);go(st.h,st.p.y);go(st.rp,rz);go(st.rc,rz);
