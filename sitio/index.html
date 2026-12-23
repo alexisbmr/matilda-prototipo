@@ -86,8 +86,7 @@ p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointe
 .ln{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--li)}.ln small{display:block;color:var(--mut);font-size:14px}.to{display:flex;justify-content:space-between;font-size:22px;font-weight:600;padding-top:14px}
 .ps{list-style:none;padding:0;margin:24px 0 0}.ps li{position:relative;padding:0 0 24px 44px;color:var(--mut)}.ps li::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #b7c2ea;background:#fff;z-index:1}.ps li:not(:last-child)::after{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#b7c2ea}
 .ps .ok{color:var(--ink);font-weight:600}.ps .ok::before{background:var(--az);box-shadow:none}
-.fin{background:var(--az);color:#fff;border-radius:28px;padding:36px 28px 28px;text-align:center;overflow:hidden}.fin h1{margin:0}.fin p{margin-top:10px}.fin [data-tarta]{display:block;width:min(100%,460px);margin:20px auto 0;border-radius:24px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:llega .6s cubic-bezier(.2,1.4,.4,1) both}.fin [data-tarta]:active canvas{transform:scale(.97)}.fin :focus-visible{outline-color:#fff}.fin canvas{display:block;width:100%;transition:transform .12s,opacity .4s}.fin .ya{opacity:0}.fin .btn{max-width:280px;margin:16px auto 0}
-@keyframes llega{from{transform:scale(.5) rotate(-12deg);opacity:0}}
+.fin{background:var(--az);color:#fff;border-radius:28px;padding:64px 28px;text-align:center}.fin h1{margin:0}.fin p{margin-top:12px;font-size:18px}
 #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 @media(max-width:860px){.pg{grid-template-columns:1fr;gap:28px;padding-top:16px}.rs{position:static}}
 </style>
@@ -180,15 +179,15 @@ const vis={
   <aside class="rs"><h2>Tu pedido</h2>${lineas(S.cart)}<div class="to"><span>Total</span><span>${mx(total())}</span></div>${S.tipo==='domicilio'?'<p class="mut sm">Más envío</p>':''}<p class="er" id="er" role="alert"></p><button class="btn">Confirmar pedido</button><p class="mut sm" style="margin-top:12px">${s.n}, ${cuandoTxt()}</p></aside></form>`;
   scrollTo(0,y) },
  pedido(){const o=S.pedido,E=['Pedido recibido','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger','Entregado'];
-  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin"><h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p><button data-tarta aria-label="Darle una mordida a la tarta"><canvas id="tarta" width="800" height="560"></canvas></button><p id="tx" aria-live="polite">Toca la tarta para darle una mordida</p></div>`:`<h1>Gracias, ${esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?'Te lo llevamos':'Recógelo en '+o.suc} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):(/^(Hoy|Mañana)/.test(o.dia)?o.dia.toLowerCase():'el '+o.dia)+' a las '+h12(o.hora)}.</p>
+  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin"><h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p></div>`:`<h1>Gracias, ${esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?'Te lo llevamos':'Recógelo en '+o.suc} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):(/^(Hoy|Mañana)/.test(o.dia)?o.dia.toLowerCase():'el '+o.dia)+' a las '+h12(o.hora)}.</p>
   <ol class="ps">${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
   <button class="btn l" data-paso style="max-width:340px">Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">En el sistema real, la sucursal lo mueve desde su panel.</p>`}</div>
-  <aside class="rs"><h2>Resumen</h2>${lineas(o.cart)}<div class="to"><span>Total</span><span>${mx(o.total)}</span></div><p class="mut sm">Pago con ${o.pago}${o.tipo==='domicilio'?', más envío':''}</p><button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></aside></div>`;if(o.paso===3)sirveTarta() }
+  <aside class="rs"><h2>Resumen</h2>${lineas(o.cart)}<div class="to"><span>Total</span><span>${mx(o.total)}</span></div><p class="mut sm">Pago con ${o.pago}${o.tipo==='domicilio'?', más envío':''}</p><button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></aside></div>` }
 };
 const lineas=L=>L.map(l=>`<div class="ln"><span>${l.q} × ${esc(l.n)}<small>${esc(l.x)}</small></span><b>${mx(l.u*l.q)}</b></div>`).join('');
 
-/* ---------- entregado: confeti y tarta que se muerde ---------- */
-const quieto=matchMedia('(prefers-reduced-motion:reduce)');let conf=[],cf=0,mord=0;
+/* ---------- entregado: confeti ---------- */
+const quieto=matchMedia('(prefers-reduced-motion:reduce)');let conf=[],cf=0;
 function confeti(x,y,n,f=1){if(quieto.matches)return;const c=$('#confeti'),k=c.getContext('2d'),C=['#0241f6','#8fb0ff','#ffffff','#d3203f','#e8a13a','#a9b94a'];
   c.hidden=false;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
   for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=(6+Math.random()*12)*f;conf.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:Math.random()*6,w:(Math.random()-.5)*.3,t:6+Math.random()*7,c:C[i%C.length],o:i%3===0})}
@@ -196,14 +195,6 @@ function confeti(x,y,n,f=1){if(quieto.matches)return;const c=$('#confeti'),k=c.g
     conf=conf.filter(p=>p.y<c.height+30);for(const p of conf){p.vy+=.32*d;p.vx*=.985**d;p.x+=p.vx*d;p.y+=p.vy*d;p.g+=p.w*d;k.save();k.translate(p.x,p.y);k.rotate(p.g);k.fillStyle=p.c;if(p.o){k.beginPath();k.arc(0,0,p.t/2,0,7);k.fill()}else{k.scale(1,Math.cos(p.g*2));k.fillRect(-p.t/2,-p.t/3,p.t,p.t*.66)}k.restore()}
     cf=conf.length?requestAnimationFrame(paso):0;if(!cf)c.hidden=true};
   if(!cf)cf=requestAnimationFrame(paso)}
-function sirveTarta(){mord=0;const c=$('#tarta'),i=new Image();i.onload=()=>{const e=Math.min(800/i.width,560/i.height),w=i.width*e,h=i.height*e;c.getContext('2d').drawImage(i,(800-w)/2,(560-h)/2,w,h)};i.src='fotos/mix.webp'}
-function muerde(ev){const c=$('#tarta'),R=c.getBoundingClientRect(),k=c.getContext('2d');if(mord>=8)return;
-  const P8=[[150,280],[650,280],[400,120],[280,430],[540,430],[270,180],[530,200],[400,300]],tecla=!ev.detail; // con teclado, mordidas en orden
-  const x=tecla?P8[mord][0]:(ev.clientX-R.left)/R.width*800,y=tecla?P8[mord][1]:(ev.clientY-R.top)/R.height*560;mord++;
-  k.globalCompositeOperation='destination-out';for(let i=0;i<9;i++){const a=i/9*6.283;k.beginPath();k.arc(x+Math.cos(a)*62,y+Math.sin(a)*62,34,0,7);k.fill()}k.beginPath();k.arc(x,y,70,0,7);k.fill();k.globalCompositeOperation='source-over';
-  confeti(R.left+x/800*R.width,R.top+y/560*R.height,14,.5);
-  $('#tx').textContent=['¡Provecho!','Otra más','Qué cremosa','Una más','Ya casi','Casi nada','La última…'][mord-1]||'';
-  if(mord===8){c.classList.add('ya');confeti(innerWidth/2,innerHeight*.6,160,1.3);setTimeout(()=>{const b=$('[data-tarta]');if(!b)return;$('#tx').textContent='¡Te la acabaste!';b.outerHTML='<button class="btn l" data-nuevo>Pedir otra</button>';$('.fin [data-nuevo]').focus({preventScroll:true})},450)}}
 
 let V='';
 function ir(v,cambia=true){
@@ -256,7 +247,7 @@ document.addEventListener('click',ev=>{
   else if(d.dia){leer();S.dia=d.dia;S.hora=null;repinta();$(`[data-dia="${d.dia}"]`).focus({preventScroll:true})}
   else if(d.hora){leer();S.hora=+d.hora;repinta();$(`[data-hora="${d.hora}"]`).focus({preventScroll:true})}
   else if('paso' in d){S.pedido.paso++;guardar();vis.pedido();if(S.pedido.paso===3){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
-  else if('tarta' in d)muerde(ev);else if('nuevo' in d)ir('inicio');
+  else if('nuevo' in d)ir('inicio');
 });
 dlg.addEventListener('input',()=>{if($('#add'))pinta()});
 document.addEventListener('input',e=>{if(['nom','tel','dir','ref'].includes(e.target.id)){leer();guardar();e.target.removeAttribute('aria-invalid');$('#er').textContent=''}});
