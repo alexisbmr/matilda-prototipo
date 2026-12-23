@@ -14,7 +14,7 @@ Prototipo de tienda en línea para Matilda, Tarta Vasca & Croissant, con tres su
 
 ## Cómo verlo
 
-Abre `sitio/index.html` en el navegador, o sube la carpeta `sitio/` a Cloudflare.
+Abre `sitio/index.html` en el navegador. En internet lo publica Cloudflare (Worker `matilda-prototipo`): cada cambio en `main` se publica solo, y `wrangler.jsonc` le dice que use la carpeta `sitio/`.
 
 ## Por confirmar con Matilda
 
