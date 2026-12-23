@@ -237,7 +237,10 @@ let moto=null;
 const cargaMoto=()=>moto??=fetch('fotos/repartidor.mp4').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>{moto=null;return''});
 const alistaMoto=()=>{new Image().src='fotos/repartidor-quieto.webp';if(!quieto.matches)cargaMoto()};
 const enCamino=t=>`<div class="mo"><video muted playsinline loop width="640" height="480" poster="fotos/repartidor-quieto.webp" role="img" aria-label="Repartidor de Matilda en moto, pasando topes"></video><p>${t}</p></div>`;
-function ponMoto(){const v=$('main section:not([hidden]) .mo video');if(!v||v.src||quieto.matches)return;v.muted=true;cargaMoto().then(u=>{if(u&&v.isConnected&&!v.src){v.src=u;v.play().catch(()=>{})}})}
+function ponMoto(){const v=$('main section:not([hidden]) .mo video');if(!v||quieto.matches)return;v.muted=true;if(v.src){if(v.paused)v.play().catch(()=>{});return}cargaMoto().then(u=>{if(u&&v.isConnected&&!v.src){v.src=u;v.play().catch(()=>{})}})}
+// el celular pausa el video al salir de la página o con ahorro de batería: se vuelve a arrancar al regresar o al tocar
+for(const e of['visibilitychange','click','touchend'])document.addEventListener(e,()=>{if(document.visibilityState==='visible')ponMoto()},{passive:true});
+for(const e of['pageshow','focus'])addEventListener(e,()=>ponMoto());
 const cod=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function leeRegalo(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),tx=(v,n)=>String(v||'').slice(0,n);
   if(!o.p||!o.d||!SUCURSALES[o.s]||!/^\d{4}-\d\d-\d\d$/.test(o.f))return null;
