@@ -104,6 +104,8 @@ p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointe
 .nota{background:var(--az);color:#fff;border-radius:28px;padding:40px 28px;animation:llega .5s cubic-bezier(.2,1.3,.4,1) both}.nota h1{font-size:clamp(28px,6vw,44px);overflow-wrap:anywhere}.nota p{margin-top:16px;font-size:18px}@keyframes llega{from{transform:scale(.8);opacity:0}}
 .que{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:24px}.que figure{margin:0;width:min(46%,220px)}.que figcaption{margin-top:8px;font-weight:600}.que small{display:block;font-weight:400;color:var(--mut)}.rg .ps{text-align:left;max-width:320px;margin:28px auto 0}.rg .btn{max-width:340px;margin:8px auto 0}
 .mo{margin:20px auto 28px;max-width:300px;text-align:center}.mo video,.mo img{display:block;width:100%;height:auto;border-radius:24px;background:var(--az)}.mo p{margin:12px 0 0;font-weight:600}
+.es3{display:flex;gap:10px;margin:28px 0 0}.es3 i{width:16px;height:16px;border-radius:50%;background:var(--az);animation:late 1.2s ease-in-out infinite}.es3 i:nth-child(2){animation-delay:.18s}.es3 i:nth-child(3){animation-delay:.36s}@keyframes late{0%,70%,100%{transform:none;opacity:.35}35%{transform:translateY(-8px);opacity:1}}@media(prefers-reduced-motion:reduce){.es3 i{animation:none}}
+.fa{padding:20px;border-radius:24px;background:var(--cl);margin-top:16px}.fa h3{font-size:20px;margin:0}.fa p{margin-top:6px}.fa .btn{margin-top:14px}.fa .bk{margin-top:8px}.fa+.btn{margin-top:20px}
 #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 @media(max-width:860px){.pg{grid-template-columns:1fr;gap:28px;padding-top:16px}.rs{position:static}}
 </style>
@@ -176,7 +178,8 @@ const foto=(p,img)=>img?`<div class="ph${p.foto?' f':''}"><img src="${ruta(img)}
 const aviso=p=>p.tag||(p.v.every(v=>v.regla)?'Con anticipación':p.v.some(v=>v.regla==='finde')?'Rebanada: sábado y domingo':'');
 const enCurso=o=>o?.real&&o.paso>=0&&o.paso<3;
 const misPed=()=>[S.pedido,...(S.peds||[])].filter(enCurso);
-const franja=()=>misPed().map(o=>`<button class="vp" data-ped="${esc(o.token)}"><span><b>${o.reg?`Regalo para ${esc(o.reg.p)}`:`Tu pedido ${esc(o.no)}`}</b><small>${['Recibido','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger'][o.paso]}, ${esc(o.suc)}</small></span><span>Ver</span></button>`).join('');
+const pasoTxt=o=>o.paso===0?(o.est==='falta'?'<b style="display:inline;font-size:inherit">Falta algo, revísalo</b>':'Confirmando'):['','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger'][o.paso];
+const franja=()=>misPed().map(o=>`<button class="vp" data-ped="${esc(o.token)}"><span><b>${o.reg?`Regalo para ${esc(o.reg.p)}`:`Tu pedido ${esc(o.no)}`}</b><small>${pasoTxt(o)}, ${esc(o.suc)}</small></span><span>Ver</span></button>`).join('');
 const vis={
  inicio(){ $('#sucs').innerHTML=franja()+'<h2>¿En qué sucursal pides?</h2>'+SUCURSALES.map(s=>`<button class="sc" data-suc="${esc(s.id)}"><b>${esc(s.n)}</b><span>${esc(s.sub)}</span><span class="es">${estado(s)}</span><span class="mut">${horario(s)}</span><span class="go">Ver menú</span></button>`).join('') },
  menu(){
@@ -214,8 +217,8 @@ const vis={
   ${modo==='prog'?`<div style="margin-top:16px"><div class="dy" role="group" aria-label="Día">${D.map(f=>{const d=new Date(f+'T00:00:00Z'),t=diaTxt(f);return`<button type="button" data-dia="${f}" class="${f===S.dia?'on':''}" aria-pressed="${f===S.dia}" aria-label="${t}">${/^(Hoy|Mañana)/.test(t)?t:DIA[d.getUTCDay()].slice(0,3)}<b>${d.getUTCDate()}</b>${MES[d.getUTCMonth()]}</button>`}).join('')}</div>
   <div class="hr" role="group" aria-label="Hora">${H.map(m=>`<button type="button" data-hora="${m}" class="${m===S.hora?'on':''}" aria-pressed="${m===S.hora}">${h12(m)}</button>`).join('')}</div></div>`:''}
   <h2>¿Cómo quieres pagar?</h2>${[['tarjeta','VISA','Tarjeta, Apple Pay o Google Pay','Pago seguro con Stripe'],['transferencia','SPEI','Transferencia','Desde la app de tu banco'],['efectivo','$','Efectivo','Pagas al recibir tu pedido']].filter(x=>!sinEfe||x[0]!=='efectivo').map(([k,i,t,d])=>`<label class="op pm"><input type="radio" name="pago" value="${k}" ${S.pago===k?'checked':''}><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></label>`).join('')}
-  ${sinEfe?'<p class="mut sm" style="margin-top:10px">Sin efectivo, para que quien lo recibe no tenga que pagar.</p>':''}${S.pago==='efectivo'?'':`<p class="av">${S.pago==='tarjeta'?'Aquí irá el formulario seguro de tarjeta. En este prototipo no se piden datos.':'Aquí irán los datos de la cuenta de la sucursal.'}</p>`}</div>
-  <aside class="rs"><h2>Tu pedido</h2>${lineas(S.cart)}<div class="to"><span>Total</span><span>${mx(total())}</span></div>${S.tipo==='domicilio'?'<p class="mut sm">Más envío</p>':''}<p class="er" id="er" role="alert"></p><button class="btn">Confirmar pedido</button><p class="mut sm" style="margin-top:12px">${esc(s.n)}, ${cuandoTxt()}</p></aside></form>`;
+  ${sinEfe?'<p class="mut sm" style="margin-top:10px">Sin efectivo, para que quien lo recibe no tenga que pagar.</p>':''}${S.pago==='efectivo'?'':`<p class="av">${S.pago==='tarjeta'?'No se te cobra hasta que la sucursal confirme tu pedido. En este prototipo no se piden datos de tarjeta.':'Los datos para transferir te salen en cuanto la sucursal confirme tu pedido.'}</p>`}</div>
+  <aside class="rs"><h2>Tu pedido</h2>${lineas(S.cart)}<div class="to"><span>Total</span><span>${mx(total())}</span></div>${S.tipo==='domicilio'?'<p class="mut sm">Más envío</p>':''}<p class="er" id="er" role="alert"></p><button class="btn">Ordenar</button><p class="mut sm" style="margin-top:12px">${esc(s.n)}, ${cuandoTxt()}</p></aside></form>`;
   scrollTo(0,y) },
  regalo(){const g=G,h=$('#v-regalo');if(g.t&&g.paso<2)alistaMoto();
   if(!g.abierto){h.innerHTML=`<div class="rg"><h1>${esc(g.p)}, tienes un regalo</h1><p>${esc(g.d)} te mandó algo de Matilda.</p><button class="caja" data-abre aria-label="Abrir el regalo">${CAJA}</button><p class="mut">Toca la caja para abrirlo</p>${g.previa?'<button class="bk" data-ir="pedido">‹ Volver a mi pedido</button>':''}</div>`;return}
@@ -226,12 +229,42 @@ const vis={
   ${g.paso===2&&g.t?enCamino('Tu regalo va en camino'):''}<ol class="ps">${E.map((t,i)=>`<li class="${i<=g.paso?'ok':''}" ${i===g.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
   ${g.real?(g.paso>=0&&g.paso<3?'<p class="mut">Esta página se actualiza sola.</p>':''):g.paso<3?'<button class="btn l" data-gpaso>Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">Seguimiento de demostración. En el sistema real avanza solo.</p>':''}
   ${g.previa?'<button class="bk" data-ir="pedido" style="margin-top:16px">‹ Volver a mi pedido</button>':'<button class="bk" data-ir="inicio" style="margin-top:16px">Conocer Matilda</button>'}</div>` },
- pedido(){const o=S.pedido;if(o.paso===-1){$('#v-pedido').innerHTML=`<div class="pg"><div><h1>Tu pedido fue cancelado</h1><p style="margin-top:12px;font-size:18px">El pedido ${o.no} no se va a preparar. Si tienes dudas, contacta a la sucursal.</p></div><div>${ayuda(o)}<button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></div></div>`;return}if(o.tipo==='domicilio'&&o.paso<2)alistaMoto();const E=['Pedido recibido','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger','Entregado'];
-  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin">${o.reg?`<h1>¡${esc(o.reg.p)} ya tiene su regalo!</h1><p>Tu pedido ${o.no} fue entregado.</p>`:`<h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p>`}</div>`:`<h1>Gracias, ${esc(o.nom.split(' ')[0])}</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?(o.reg?`Se lo llevamos a ${esc(o.reg.p)}`:'Te lo llevamos'):'Recógelo en '+esc(o.suc)} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):((t=>/^(Hoy|Mañana)/.test(t)?t.toLowerCase():'el '+t)(diaTxt(o.f)))+' a las '+h12(o.hora)}.</p>
-  ${o.paso===2&&o.tipo==='domicilio'?enCamino(o.reg?`El regalo de ${esc(o.reg.p)} va en camino`:'Tu pedido va en camino'):''}${o.reg?comparte(o):''}<ol class="ps">${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
-  ${o.real?'<p class="mut">Esta página se actualiza sola. Puedes cerrarla y volver a abrirla cuando quieras.</p>':'<button class="btn l" data-paso style="max-width:340px">Simular el siguiente paso</button><p class="mut sm" style="margin-top:8px">En el sistema real, la sucursal lo mueve desde su panel.</p>'}`}</div>
+ pedido(){const o=S.pedido;if(o.paso===-1){$('#v-pedido').innerHTML=`<div class="pg"><div><h1>${o.mot==='Canceló el cliente'?'Cancelaste tu pedido':'Tu pedido fue cancelado'}</h1><p style="margin-top:12px;font-size:18px">El pedido ${o.no} no se va a preparar${o.pagado?'':' y no se te cobra nada'}.${o.mot&&o.mot!=='Canceló el cliente'?` Motivo: ${esc(o.mot[0].toLowerCase()+o.mot.slice(1))}.`:''}</p></div><div>${ayuda(o)}<button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></div></div>`;return}if(o.tipo==='domicilio'&&o.paso<2)alistaMoto();const C=o.paso===0,E=[C?(o.est==='falta'?'Falta algo':'Confirmando'):'Confirmado','En preparación',o.tipo==='domicilio'?'En camino':'Listo para recoger','Entregado'];vioTarde=tarde(o);document.title=o.est==='falta'?'Falta algo de tu pedido · Matilda':TITULO;
+  $('#v-pedido').innerHTML=`<div class="pg"><div>${o.paso===3?`<div class="fin">${o.reg?`<h1>¡${esc(o.reg.p)} ya tiene su regalo!</h1><p>Tu pedido ${o.no} fue entregado.</p>`:`<h1>¡Que lo disfrutes, ${esc(o.nom.split(' ')[0])}!</h1><p>Tu pedido ${o.no} fue entregado.</p>`}</div>`:`${o.est==='falta'?vFalta(o):C?vEspera(o):`<h1>${o.paso===1?`¡Confirmado, ${esc(o.nom.split(' ')[0])}!`:`Gracias, ${esc(o.nom.split(' ')[0])}`}</h1>`}<p ${o.est==='falta'?'hidden':''} style="margin-top:12px;font-size:18px">Pedido ${o.no}. ${o.tipo==='domicilio'?(o.reg?`Se lo llevamos a ${esc(o.reg.p)}`:'Te lo llevamos'):'Recógelo en '+esc(o.suc)} ${o.hora==null?(o.tipo==='domicilio'?'lo antes posible':'en cuanto esté listo'):((t=>/^(Hoy|Mañana)/.test(t)?t.toLowerCase():'el '+t)(diaTxt(o.f)))+' a las '+h12(o.hora)}.</p>
+  ${o.paso===2&&o.tipo==='domicilio'?enCamino(o.reg?`El regalo de ${esc(o.reg.p)} va en camino`:'Tu pedido va en camino'):''}${o.paso>0&&o.pago==='transferencia'&&!o.pagado?`<div class="fa"><h3>Ahora sí, haz tu transferencia por ${mx(o.total)}</h3><p class="mut">Aquí irán los datos de la cuenta de ${esc(o.suc)}.</p></div>`:''}${o.reg&&o.est!=='falta'?comparte(o):''}<ol class="ps" ${o.est==='falta'?'hidden':''}>${E.map((t,i)=>`<li class="${i<=o.paso?'ok':''}" ${i===o.paso?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
+  ${o.real?'<p class="mut">Esta página se actualiza sola. Puedes cerrarla y volver a abrirla cuando quieras.</p>':o.est==='falta'?'':`${C?'<p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn l" data-paso style="width:auto">Simular: sí hay todo</button><button class="btn l" data-simfalta style="width:auto">Simular: falta algo</button></p>':'<button class="btn l" data-paso style="max-width:340px">Simular el siguiente paso</button>'}<p class="mut sm" style="margin-top:8px">En el sistema real, la sucursal lo mueve desde su panel.</p>`}${C&&o.est!=='falta'?'<button class="bk" data-cancela>Cancelar pedido</button>':''}`}</div>
   <div><aside class="rs" style="position:static"><h2>Resumen</h2>${lineas(o.cart)}<div class="to"><span>Total</span><span>${mx(o.total)}</span></div><p class="mut sm">Pago con ${o.pago}${o.tipo==='domicilio'?', más envío':''}</p><button class="btn" data-nuevo style="margin-top:20px">Hacer otro pedido</button></aside>${ayuda(o)}</div></div>` }
 };
+/* ---------- confirmar existencias: la sucursal revisa antes de aceptar ---------- */
+const TITULO=document.title,tienda=o=>SUCURSALES.find(s=>s.n===o.suc);let vioTarde=false,mandando=false;
+const tarde=o=>!!(o?.real&&o.paso===0&&o.est!=='falta'&&o.t0&&Date.now()-o.t0>3e5&&tienda(o)&&abierto(tienda(o)));
+const vEspera=o=>{const s=tienda(o),ab=!s||abierto(s),hoy=o.f===ymd(local()),t=(s?.tel||'').replace(/\D/g,'').slice(-10);
+  return`<h1>Estamos confirmando tu pedido</h1><p style="margin-top:12px;font-size:18px">${!ab?`${esc(o.suc)} está cerrada. Te confirma en cuanto abra.`:hoy?`En ${esc(o.suc)} están revisando que haya de todo.`:`En ${esc(o.suc)} están revisando tu pedido.`} <b>Todavía no se te cobra nada.</b></p><div class="es3" role="img" aria-label="Esperando respuesta"><i></i><i></i><i></i></div>
+  ${tarde(o)?`<div class="fa" role="status"><h3>Está tardando más de lo normal</h3><p>Llámales y diles tu número de pedido, ${esc(o.no)}.</p>${t?`<a class="btn" href="tel:+52${t}" style="text-decoration:none">Llamar a ${esc(o.suc)}</a>`:''}</div>`:''}`};
+const queda=o=>o.cart.reduce((a,l)=>a+l.u*(l.quedan??l.q),0),nuevoT=o=>queda(o)+Object.entries(o.cam||{}).reduce((a,[i,c])=>a+c.p*(o.cart[i].q-o.cart[i].quedan),0);
+function vFalta(o){const F=o.cart.map((l,i)=>({...l,i})).filter(l=>l.quedan!=null),n=Object.keys(o.cam||{}).length,T=nuevoT(o);
+  return`<h1>Falta algo de tu pedido</h1><p style="margin-top:12px;font-size:18px">Pedido ${o.no}, ${esc(o.suc)}. Dinos qué hacemos. Todavía no se te cobra nada.</p>
+  ${F.map(l=>{const c=o.cam?.[l.i];return`<div class="fa"><h3>${l.quedan?`Solo ${l.quedan>1?'quedan':'queda'} ${l.quedan} de ${esc(l.n)}`:`Ya no hay ${esc(l.n)}`}</h3><p class="mut">Pediste ${l.q}, ${esc(l.x)}</p>${c?`<p>En su lugar: <b>${l.q-l.quedan} × ${esc(c.n)}</b>, ${esc(c.k)}, ${mx(c.p*(l.q-l.quedan))}</p><button class="bk" data-nocam="${l.i}">Quitar este cambio</button>`:`<button class="btn l" data-camb="${l.i}">${l.quedan?(l.q-l.quedan>1?`Cambiar las ${l.q-l.quedan} que faltan`:'Cambiar la que falta'):'Cambiar por otra cosa'}</button>`}</div>`}).join('')}
+  ${T?`<button class="btn" data-resp style="margin-top:20px">${n?'Mandar cambio':F.some(l=>l.quedan)?'Seguir con lo que hay':'Seguir sin eso'}, ${mx(T)}</button>${n?'<p class="mut sm" style="margin-top:8px">La sucursal revisa que haya y te confirma.</p>':''}`:'<p style="margin-top:20px">Era lo único de tu pedido: elige otra cosa o cancélalo.</p>'}
+  <p class="er" id="ef" role="alert"></p><button class="bk" data-cancela>Cancelar pedido</button>`}
+// lo que dice la base de datos sobre el pedido; regresa true si algo cambió
+function pone(o,x){const j=JSON.stringify([x.estado,x.total,x.pagado,x.motivo,x.items]);if(j===o.j)return false;const antes=o.est;
+  Object.assign(o,{j,est:x.estado,paso:aPaso(x.estado,x.tipo),total:+x.total,pagado:x.pagado,mot:x.motivo});
+  if(x.items)o.cart=x.items.map(i=>({iid:i.id,id:i.producto,vi:i.presentacion_id,n:i.nombre,k:i.presentacion,x:[i.presentacion,i.extras,i.nota&&`“${i.nota}”`].filter(Boolean).join(', '),u:+i.precio,q:i.cantidad,quedan:i.quedan}));
+  if(o.est==='falta'){if(antes!=='falta')o.cam={}}else delete o.cam;if(antes==='falta'&&o.est==='nuevo')o.t0=Date.now();return true}
+async function cambiar(i){const o=S.pedido;if(o.real){try{await cargarMenu();revisa()}catch(e){}if(!CONECTADO){$('#ef').textContent='No hay conexión. Intenta otra vez.';return}}
+  if(V!=='pedido'||o!==S.pedido||o.est!=='falta')return;
+  const l=o.cart[i],sid=tienda(o)?.id,vOf=l=>P(l.id)?.v.find((v,n)=>l.vi?v.id===l.vi:n===l.v),regla=vOf(l)?.regla,fuera=o.cart.filter(x=>x.quedan!=null).map(vOf),q=l.q-l.quedan;
+  const ok=p=>(!p.suc||p.suc.includes(sid))&&!p.agotado?.includes(sid),op=c=>PRODUCTOS.filter(p=>p.cat===c.id&&ok(p)).flatMap(p=>p.v.map((v,n)=>({p,v,n}))).filter(({v})=>(!v.regla||v.regla===regla)&&!fuera.includes(v));
+  abrir(`<h2 id="dt">¿Por qué lo cambias?</h2><p class="mut" style="margin-top:6px">${q>1?`${q} piezas en`:'En'} lugar de ${esc(l.n)}, ${esc(l.x)}</p>${[...CATEGORIAS].sort((a,b)=>(b.id===P(l.id)?.cat)-(a.id===P(l.id)?.cat)).map(c=>{const X=op(c);return X.length?`<h3>${esc(c.n)}</h3><div class="li" style="display:block">${X.map(({p,v,n})=>`<button class="lr" style="width:100%" data-elige="${i}" data-pr="${esc(p.id)}" data-n="${n}"><b>${esc(p.n)}</b><span><span class="mut">${esc(v.k)}</span> <b>${mx(v.p)}</b></span></button>`).join('')}</div>`:''}).join('')||'<p class="av">Por ahora no hay otra cosa disponible.</p>'}<div class="ft"></div>`)}
+async function responde(cancelar){const o=S.pedido;if(mandando)return;mandando=true;const y=scrollY,err=t=>{const e=$('#ef');if(e)e.textContent=t;else abrir(`<h2 id="dt">No se pudo</h2><p style="margin-top:8px">${esc(t)}</p><div class="ft"><button class="btn" data-x>Entendido</button></div>`)};
+  try{const n=Object.entries(o.cam||{});
+    if(o.real){const b=$('[data-resp]');if(b)b.disabled=true;await pideFn('responder_pedido',{p_token:o.token,p_cambios:cancelar?[]:n.map(([i,c])=>({item:o.cart[i].iid,presentacion:c.vi})),p_cancelar:!!cancelar});const x=await pideFn('ver_pedido',{p_token:o.token});if(x)pone(o,x)}
+    else if(cancelar){o.paso=-1;o.est='cancelado';o.mot='Canceló el cliente'}
+    else{o.total=nuevoT(o);o.cart=[...o.cart.map(l=>({...l,q:l.quedan??l.q,quedan:null})).filter(l=>l.q),...n.map(([i,c])=>({id:c.id,v:c.v,n:c.n,x:c.k,u:c.p,q:o.cart[i].q-o.cart[i].quedan}))];delete o.cam;o.est=n.length?'nuevo':'prep';o.paso=n.length?0:1}
+    guardar();if(V==='pedido'&&o===S.pedido){vis.pedido();scrollTo(0,0)}sigue();
+  }catch(e){const b=$('[data-resp]');if(b)b.disabled=false;err(e.message);scrollTo(0,y);refresca()}finally{mandando=false}}
+
 /* ---------- regalo: todo viaja dentro del link, sin precio, teléfono ni dirección ---------- */
 const CAJA='<svg viewBox="0 0 200 190" aria-hidden="true"><g class="cuerpo"><path d="M24 84h152v88a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12z" fill="#0241f6"/><path d="M24 84h152v14H24z" fill="#0130bd"/><path d="M86 84h28v100H86z" fill="#fff"/></g><g class="tapa"><rect x="12" y="52" width="176" height="36" rx="9" fill="#0241f6"/><path d="M86 52h28v36H86z" fill="#fff"/><path d="M100 50C84 8 40 6 42 30c1 16 34 21 58 20zM100 50c16-42 60-44 58-20-1 16-34 21-58 20z" fill="#fff" stroke="#0241f6" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="49" r="10" fill="#fff" stroke="#0241f6" stroke-width="6"/></g></svg>';
 let G=null;
@@ -256,7 +289,7 @@ function leeRegalo(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array
 const datosRegalo=o=>({p:o.reg.p,d:o.nom.slice(0,40),m:o.reg.m,t:o.tipo==='domicilio'?1:0,s:SUCURSALES.findIndex(s=>s.n===o.suc),f:o.f,h:o.hora,i:o.reg.sorp?null:o.cart.map(l=>[l.q,l.id,l.v])});
 const linkRegalo=o=>(self===top?location.href.split('#')[0]:SITIO)+'#regalo='+(o.real?'t.'+o.rt:cod(datosRegalo(o)));
 /* pedidos reales: el avance sale de la base de datos */
-const aPaso=(e,t)=>({nuevo:0,prep:1,listo:t==='domicilio'?1:2,camino:2,entregado:3,cancelado:-1})[e]??0;
+const aPaso=(e,t)=>({nuevo:0,falta:0,prep:1,listo:t==='domicilio'?1:2,camino:2,entregado:3,cancelado:-1})[e]??0;
 const hMin=h=>h?+h.slice(0,2)*60+ +h.slice(3,5):null;
 async function traeRegalo(t){const x=await pideFn('ver_regalo',{p_token:t});if(!x)return null;
   return{real:true,tk:t,p:x.para,d:x.de,m:x.mensaje||'',t:x.tipo==='domicilio'?1:0,s:SUCURSALES.findIndex(s=>s.id===x.sucursal),f:x.fecha,h:hMin(x.hora),paso:aPaso(x.estado,x.tipo),i:x.items?.map(i=>({q:i.cantidad,n:i.nombre,k:i.presentacion,img:i.foto,foto:i.foto_llena}))||null}}
@@ -265,9 +298,9 @@ async function abreRegalo(h,previa){if(!h.startsWith('t.')){G=leeRegalo(h);if(G&
   catch(x){ir('inicio');abrir(`<h2 id="dt">No pudimos abrir el regalo</h2><p style="margin-top:8px">${esc(x.message)}</p><div class="ft"><button class="btn" data-x>Entendido</button></div>`)}}
 function festeja(){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}
 let pide=0;
-async function refresca(){if(document.visibilityState!=='visible')return;const yo=++pide;try{
-  if(V==='pedido'&&S.pedido?.real&&S.pedido.paso!==3&&S.pedido.paso!==-1){const o=S.pedido,x=await pideFn('ver_pedido',{p_token:o.token});if(!x||o!==S.pedido||yo!==pide)return;const n=aPaso(x.estado,x.tipo);if(n!==o.paso){o.paso=n;guardar();if(V==='pedido'){const y=scrollY;vis.pedido();scrollTo(0,y);if(n===2)verMoto();if(n===3)festeja()}sigue()}}
-  else if(V==='regalo'&&G?.real&&G.paso!==3){const g=G,x=await traeRegalo(g.tk);if(!x||g!==G||yo!==pide||x.paso===g.paso)return;g.paso=x.paso;if(g.abierto&&V==='regalo'){const y=scrollY;vis.regalo();scrollTo(0,y);if(g.paso===2)verMoto();if(g.paso===3)festeja()}sigue()}
+async function refresca(ya){if(ya!==true&&document.visibilityState!=='visible')return;const yo=++pide;try{
+  if(V==='pedido'&&S.pedido?.real&&S.pedido.paso!==3&&S.pedido.paso!==-1){const o=S.pedido,x=await pideFn('ver_pedido',{p_token:o.token});if(!x||o!==S.pedido||yo!==pide)return;const de=o.paso,ef=o.est;if(mandando)return;if(pone(o,x)){const n=o.paso;guardar();if(V==='pedido'){const y=scrollY;if(ef!==o.est&&dlg.open)dlg.close();vis.pedido();scrollTo(0,ef!==o.est&&n<2?0:y);if(n!==de&&n===2)verMoto();if(n!==de&&n===3)festeja()}sigue()}else if(tarde(o)!==vioTarde)vis.pedido()}
+  else if(V==='regalo'&&G?.real&&G.paso!==3){const g=G,x=await traeRegalo(g.tk);if(!x||g!==G||yo!==pide||x.paso===g.paso)return;g.paso=x.paso;g.i=x.i;if(g.abierto&&V==='regalo'){const y=scrollY;vis.regalo();scrollTo(0,y);if(g.paso===2)verMoto();if(g.paso===3)festeja()}sigue()}
 }catch(e){}}
 /* menú al día: agotados y pausas; precios, fotos y horarios cada minuto */
 const foto_=()=>JSON.stringify([PRODUCTOS,SUCURSALES,CATEGORIAS,ANADIDOS,COLD_FOAM,ANTICIPO_HORAS]);let ultimoTodo=Date.now(),viendo=false;
@@ -290,8 +323,8 @@ let vivo=false,vivoP=false,tm=0,todoP=false,vuelta=0;
 function avisoMenu(todo){todoP||=todo;clearTimeout(tm);tm=setTimeout(()=>{if(viendo||enviando)return avisoMenu(false);const t=todoP;todoP=false;alDia(t)},120)}
 if(CONECTADO)setTimeout(()=>escuchar('tienda',c=>['producto_sucursal','productos','presentaciones','sucursales','horarios','dias_cerrados'].reduce((c,t)=>alCambiar(c,t,()=>avisoMenu(t!=='producto_sucursal')),c),ok=>{vivo=ok;if(ok)avisoMenu(false)}),500);
 let deja=null,sigo='';
-function sigue(){const t=V==='pedido'&&S.pedido?.real&&![3,-1].includes(S.pedido.paso)?S.pedido.token:V==='regalo'&&G?.real&&![3,-1].includes(G.paso)?G.tk:'';if(t===sigo)return;deja?.();sigo=t;vivoP=false;deja=t?escuchar('pedido-'+t,c=>c.on('broadcast',{event:'cambio'},()=>refresca()),ok=>{vivoP=ok;if(ok)refresca()}):null}
-async function otros(){if(!CONECTADO||document.visibilityState!=='visible')return;let c=false;for(const o of misPed()){if(V==='pedido'&&o===S.pedido)continue;try{const x=await pideFn('ver_pedido',{p_token:o.token});if(x&&aPaso(x.estado,x.tipo)!==o.paso){o.paso=aPaso(x.estado,x.tipo);c=true}}catch(e){}}
+function sigue(){const t=V==='pedido'&&S.pedido?.real&&![3,-1].includes(S.pedido.paso)?S.pedido.token:V==='regalo'&&G?.real&&![3,-1].includes(G.paso)?G.tk:'';if(t===sigo)return;deja?.();sigo=t;vivoP=false;deja=t?escuchar('pedido-'+t,c=>c.on('broadcast',{event:'cambio'},()=>refresca(true)),ok=>{vivoP=ok;if(ok)refresca()}):null}
+async function otros(){if(!CONECTADO||document.visibilityState!=='visible')return;let c=false;for(const o of misPed()){if(V==='pedido'&&o===S.pedido)continue;try{const x=await pideFn('ver_pedido',{p_token:o.token});if(x&&pone(o,x))c=true}catch(e){}}
   if(c){guardar();if(V==='inicio'||V==='menu'){const y=scrollY,ch=$('#chips .on')?.dataset.cat;vis[V]();if(V==='menu'&&ch)marca(ch);scrollTo(0,y)}}}
 setTimeout(otros,300);document.addEventListener('visibilitychange',otros);
 setInterval(()=>{vuelta++;if(vuelta%3===0)otros();if(!vivo||vuelta%6===0)alDia();if(vuelta%(vivoP?6:2)===0)refresca()},5000);document.addEventListener('visibilitychange',()=>alDia(true));
@@ -323,7 +356,7 @@ let V='';
 function ir(v,cambia=true){
   if(v==='regalo'&&!G)v='inicio';if(v!=='inicio'&&v!=='regalo'&&!suc())v='inicio';if(v==='pago'&&!S.cart.length)v='menu';if(v==='pedido'&&!S.pedido)v='menu';
   if(!vis[v])v=S.suc?'menu':'inicio';
-  const otra=V!==v;V=v;for(const k in vis)$('#v-'+k).hidden=k!==v;
+  const otra=V!==v;V=v;document.title=TITULO;for(const k in vis)$('#v-'+k).hidden=k!==v;
   $('#top').hidden=v==='inicio';$('#chips').hidden=v!=='menu';$('#suc').hidden=v!=='menu';
   if(suc())$('#suc').innerHTML=`${esc(suc().n)}<span class="sm" style="display:block;font-weight:400">Cambiar sucursal</span>`;
   vis[v]();ponMoto();barra();if(v==='pedido')refresca();sigue();if(otra)scrollTo(0,0);if(cambia&&location.hash!=='#'+v)location.hash=v}
@@ -370,12 +403,19 @@ document.addEventListener('click',ev=>{
   else if(d.cat){fija=true;marca(d.cat);$('#cat-'+d.cat).scrollIntoView({behavior:quieto.matches?'auto':'smooth'})}
   else if(d.dia){leer();S.dia=d.dia;S.hora=null;repinta();$(`[data-dia="${d.dia}"]`).focus({preventScroll:true})}
   else if(d.hora){leer();S.hora=+d.hora;repinta();$(`[data-hora="${d.hora}"]`).focus({preventScroll:true})}
-  else if('paso' in d){S.pedido.paso++;guardar();vis.pedido();verMoto();if(S.pedido.paso===3){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
+  else if('paso' in d){S.pedido.paso++;S.pedido.est='';guardar();vis.pedido();verMoto();if(S.pedido.paso===3){scrollTo(0,0);confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
   else if('abre' in d){if(G.abierto)return;G.abierto=true;b.classList.add('abre');const q=b.getBoundingClientRect();confeti(q.left+q.width/2,q.top+q.height*.4,130,1.2);setTimeout(()=>{if(V==='regalo'){vis.regalo();scrollTo(0,0)}},quieto.matches?0:750)}
   else if('gpaso' in d){G.paso++;const y=scrollY;vis.regalo();scrollTo(0,y);verMoto();if(G.paso===3){confeti(innerWidth*.2,innerHeight*.7,90,1.3);confeti(innerWidth*.8,innerHeight*.7,90,1.3)}}
   else if('previa' in d)abreRegalo(S.pedido.real?'t.'+S.pedido.rt:cod(datosRegalo(S.pedido)),{paso:S.pedido.paso,previa:true});
   else if('copia' in d){const l=linkRegalo(S.pedido),no=()=>{$('#lk').innerHTML='<input readonly aria-label="Link del regalo">';const i=$('#lk input');i.value=l;i.select()};navigator.clipboard?navigator.clipboard.writeText(l).then(()=>{b.textContent='Link copiado'},no):no()}
   else if(d.ped){if(S.pedido?.token!==d.ped){const o=S.peds.find(x=>x.token===d.ped);S.peds=[S.pedido,...S.peds.filter(x=>x!==o)].filter(enCurso);S.pedido=o}ir('pedido')}
+  else if('simfalta' in d){const o=S.pedido;o.est='falta';o.cam={};o.cart[0].quedan=o.cart[0].q-1;guardar();vis.pedido();scrollTo(0,0)}
+  else if(d.camb)cambiar(+d.camb);
+  else if(d.elige){const p=P(d.pr),v=p.v[d.n];S.pedido.cam[d.elige]={id:p.id,vi:v.id,v:+d.n,n:p.n,k:v.k,p:v.p};guardar();dlg.close();const y=scrollY;vis.pedido();scrollTo(0,y)}
+  else if(d.nocam){delete S.pedido.cam[d.nocam];guardar();const y=scrollY;vis.pedido();scrollTo(0,y)}
+  else if('resp' in d)responde(false);
+  else if('cancela' in d)abrir(`<h2 id="dt">¿Cancelas tu pedido?</h2><p style="margin-top:8px">No se te cobra nada.</p><div class="ft"><button class="btn l" data-x>No, seguir</button><button class="btn" data-sic>Sí, cancelar</button></div>`);
+  else if('sic' in d){dlg.close();responde(true)}
   else if('sintel' in d)$('#nu').textContent='En el prototipo aún no hay teléfono. Aquí se abrirá el contacto con la sucursal.';
   else if('nuevo' in d)ir('inicio');
 });
@@ -399,8 +439,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(enviando)retu
       items:S.cart.map(l=>({presentacion:l.vi,cantidad:l.q,foam:l.fo||'',extras:l.ad||[],nota:l.no||''}))},j=JSON.stringify(d);
     if(S.env?.j!==j)S.env={j,k:crypto.randomUUID()};guardar(); // misma clave si reintenta: así no se duplica
     const b=$('#fp .rs .btn');enviando=true;b.disabled=true;b.textContent='Enviando…';
-    try{const x=await pideFn('crear_pedido',{p:{...d,clave:S.env.k}});Object.assign(nuevo,{no:'#'+x.id,token:x.token,rt:x.regalo_token,total:+x.total,real:true});delete S.env}
-    catch(x){$('#er').textContent=x.message;b.disabled=false;b.textContent='Confirmar pedido';return}
+    try{const x=await pideFn('crear_pedido',{p:{...d,clave:S.env.k}});Object.assign(nuevo,{no:'#'+x.id,token:x.token,rt:x.regalo_token,total:+x.total,real:true,est:'nuevo',t0:Date.now()});delete S.env}
+    catch(x){$('#er').textContent=x.message;b.disabled=false;b.textContent='Ordenar';return}
     finally{enviando=false}
   }
   if(enCurso(S.pedido))S.peds=[S.pedido,...(S.peds||[]).filter(enCurso)].slice(0,5); // el anterior no se pierde

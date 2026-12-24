@@ -44,6 +44,7 @@ main{padding-block:24px 80px}main h1{font-size:30px}
 .vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 40px;margin-top:36px;align-items:start}.vg h2{font-size:22px;margin-bottom:12px}.vg .to2{grid-column:1/-1}
 .ba{display:flex;align-items:flex-end;gap:3px;height:210px;border-bottom:1.5px solid var(--li)}.ba button{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:8px 8px 0 0}.ba button:hover{background:var(--cl)}.ba i{display:block;width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--az)}.ba em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;margin-bottom:4px}.ej{display:flex;gap:3px;margin-top:6px}.ej span{flex:1 1 0;text-align:center;font-size:13px;color:var(--mut);white-space:nowrap;overflow:visible}
 .ra{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--li)}button.ra:hover b:first-child{color:var(--az)}.ra>span{display:flex;justify-content:space-between;gap:14px}.ra i{display:block;height:8px;border-radius:99px;background:var(--az);margin-top:7px}.ra small{color:var(--mut);font-size:14px}
+.tg.ur{background:#fdeff1;color:var(--ro)}.co2b{color:var(--ro);font-weight:600}.qd{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--li)}.qd small{display:block;color:var(--mut)}.qd .cu{display:flex;align-items:center;gap:6px;flex:none}.qd .cu button{width:44px;height:44px;border-radius:50%;background:var(--cl);color:var(--az);font-size:22px;text-align:center}.qd .cu button:disabled{opacity:.35;cursor:default}.qd .cu span{width:92px;text-align:center;font-weight:600}.qd .cu .no{color:var(--ro)}
 .ho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start}.ho h2{font-size:22px;margin-bottom:12px}
 .pz{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--li)}.pz>b:first-child{font:750 26px Archivo,Outfit,sans-serif;color:var(--az);min-width:52px}.pz input{width:24px;height:24px;margin-left:auto;accent-color:var(--az);flex:none}.pz.ok{color:var(--mut)}.pz.ok span b{text-decoration:line-through}
 .th{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--az);color:#fff}.th img{width:100%;height:100%;object-fit:contain;background:#fff}.th.f img{object-fit:cover}.th svg{width:60%}
@@ -111,6 +112,7 @@ $('#top').hidden=false;
 const DUENO=YO.rol==='dueno',JEFE=DUENO||YO.rol==='gerente';
 
 /* ---------- estado ---------- */
+const pend=o=>o.estado==='nuevo'||o.estado==='falta',CLI='Canceló el cliente'; // por confirmar, o esperando al cliente
 function acomoda(){for(const s of SUCURSALES){s.h??=Object.fromEntries(s.dias.map(d=>[d,[s.abre,s.cierra]]));s.pausa??=false;s.cierres=(s.cer||[]).filter(f=>f>=ymd()).map(f=>({f}))}
   for(const p of PRODUCTOS){p.suc??=SUCURSALES.map(s=>s.id);p.agotado??=[];p.activo??=true}}
 acomoda();
@@ -122,7 +124,7 @@ try{const x=JSON.parse(localStorage.getItem('matilda_vista'))||{};if(SUCURSALES.
 /* ---------- pedidos de ejemplo: después vendrán de Supabase ---------- */
 let num=1040;const ahora=()=>{const d=new Date(Date.now()-OFF);return d.getUTCHours()*60+d.getUTCMinutes()};
 const it=(id,v,q=1,x='')=>{const p=P(id),k=p?.v[v];return k&&{id,k:k.k,q,n:p.n,x:[k.k,x].filter(Boolean).join(', '),u:k.p}};
-const ped=(o,min0,...items)=>({id:++num,suc:'turquesa',tipo:'recoger',pago:'tarjeta',pagado:o.pago!=='efectivo'&&o.pago!=='transferencia',estado:'nuevo',f:ymd(),h:null,creado:Date.now()-min0*6e4,...o,items:items.filter(Boolean)});
+const ped=(o,min0,...items)=>({id:++num,suc:'turquesa',tipo:'recoger',pago:'tarjeta',pagado:(o.estado||'nuevo')!=='nuevo'&&o.pago!=='efectivo'&&o.pago!=='transferencia',estado:'nuevo',f:ymd(),h:null,creado:Date.now()-min0*6e4,...o,items:items.filter(Boolean)});
 const prox6=(()=>{for(let i=1;i<8;i++)if(D(mas(i)).getUTCDay()===6)return mas(i)})();
 let L=[
  ped({nom:'Mariana Torres',tel:'4620000101',tipo:'domicilio',dir:'Calle Ejemplo 120, Centro',ref:'Portón blanco',reg:{p:'Lucía',m:'Feliz cumpleaños, que tu día sea muy dulce'}},3,it('frutos',1),it('m-caramel',1,2)),
@@ -144,14 +146,16 @@ if(CONECTADO)L=[];
 const historial=[];if(!CONECTADO){let z=7,id=0;const az=n=>(z=z*48271%2147483647)%n,N=['Laura Pineda','Marco Solís','Diana Reyes','Pablo Ríos','Nadia Ochoa','Erick Luna','Silvia Mena','Raúl Tapia'];
  for(let d=-95;d<0;d++)for(const s of SUCURSALES){const f=mas(d),w=D(f).getUTCDay(),h=s.h[w];if(!h)continue;const X=PRODUCTOS.filter(p=>p.suc.includes(s.id));for(let i=1+az(3)+(w%6?0:3);i--;){const a=min(h[0]),hh=a+30*az(Math.floor((min(h[1])-a)/30)),pg=['tarjeta','tarjeta','transferencia','efectivo'][az(4)],it2=()=>{const p=X[az(X.length)];return it(p.id,az(p.v.length),1+az(2))};
   historial.push({id:++id,suc:s.id,nom:N[az(8)],tel:'4620000100',tipo:az(5)<3?'domicilio':'recoger',pago:pg,pagado:true,estado:az(14)?'entregado':'cancelado',motivo:'El cliente lo pidió',f,h:hh,creado:D(f).getTime()+OFF+hh*6e4-36e5,reg:az(6)?null:{p:'Ana'},items:[it2(),az(2)&&it2()].filter(Boolean)})}}}
-const deBase=x=>({id:x.id,suc:x.sucursal_id,nom:x.cliente_nombre,tel:x.cliente_tel,tipo:x.tipo,dir:x.direccion,ref:x.referencias,pago:x.metodo_pago,pagado:x.pagado,estado:x.estado,motivo:x.motivo,f:x.fecha,h:x.hora?min(x.hora):null,creado:Date.parse(x.creado),
-  reg:x.regalo_para?{p:x.regalo_para,t:x.regalo_tel,m:x.regalo_mensaje,sorp:x.regalo_sorpresa}:null,items:x.pedido_items.sort((a,b)=>a.id-b.id).map(i=>({id:i.producto_id,n:i.nombre,k:i.presentacion,q:i.cantidad,u:+i.precio_unitario,x:[i.presentacion,i.extras,i.nota&&`“${i.nota}”`].filter(Boolean).join(', ')}))});
-let vistos=null,cargando=false,ultimo='',falla=false;
+const deBase=x=>({id:x.id,suc:x.sucursal_id,nom:x.cliente_nombre,tel:x.cliente_tel,tipo:x.tipo,dir:x.direccion,ref:x.referencias,pago:x.metodo_pago,pagado:x.pagado,estado:x.estado,motivo:x.motivo,act:Date.parse(x.actualizado),f:x.fecha,h:x.hora?min(x.hora):null,creado:Date.parse(x.creado),
+  reg:x.regalo_para?{p:x.regalo_para,t:x.regalo_tel,m:x.regalo_mensaje,sorp:x.regalo_sorpresa}:null,items:x.pedido_items.sort((a,b)=>a.id-b.id).map(i=>({iid:i.id,quedan:i.quedan,id:i.producto_id,n:i.nombre,k:i.presentacion,q:i.cantidad,u:+i.precio_unitario,x:[i.presentacion,i.extras,i.nota&&`“${i.nota}”`].filter(Boolean).join(', ')}))});
+const mio=new Set();let vistos=null,cargando=false,ultimo='',falla=false;
 async function traePedidos(){if(!CONECTADO||cargando||ocupado)return;cargando=true;try{await vigente();const c=cambios,ayer=new Date(Date.now()-36*36e5).toISOString();
-  const x=await leerTabla('pedidos?select=*,pedido_items(*)&or=(estado.in.(nuevo,prep,listo,camino),actualizado.gte.'+ayer+')&order=creado&limit=500');if(c!==cambios)return;
-  const j=JSON.stringify(x),n=x.filter(o=>o.estado==='nuevo'&&vistos&&!vistos.has(o.id)&&SUCURSALES.some(s=>s.id===o.sucursal_id));vistos=new Set(x.map(o=>o.id));
+  const x=await leerTabla('pedidos?select=*,pedido_items(*)&or=(estado.in.(nuevo,falta,prep,listo,camino),actualizado.gte.'+ayer+')&order=creado&limit=500');if(c!==cambios)return;
+  const j=JSON.stringify(x),mia=x.filter(o=>vistos&&SUCURSALES.some(s=>s.id===o.sucursal_id)),n=mia.filter(o=>o.estado==='nuevo'&&!vistos.has(o.id)),
+    resp=mia.filter(o=>vistos.get(o.id)==='falta'&&!mio.has(o.id)&&['nuevo','prep'].includes(o.estado)||o.estado==='cancelado'&&o.motivo===CLI&&['nuevo','falta'].includes(vistos.get(o.id)));mio.clear();vistos=new Map(x.map(o=>[o.id,o.estado]));
   if(j!==ultimo||falla){ultimo=j;falla=false;L=x.map(deBase);if(['pedidos','dia'].includes(S.tab)){const y=scrollY;pinta();scrollTo(0,y)}else pintaNav();if(S.tab==='ventas')traeVentas(true)}
   if(n.length){suena();aviso(n.length>1?`${n.length} pedidos nuevos`:`Nuevo pedido de ${n[0].cliente_nombre} en ${SUCURSALES.find(s=>s.id===n[0].sucursal_id).n}`)}
+  else if(resp.length){suena();const o=resp[0];aviso(`#${o.id}, ${o.cliente_nombre}: ${o.estado==='cancelado'?'canceló su pedido':o.estado==='nuevo'?'cambió su pedido. Revisa que haya':'sigue con lo que hay. Ya lo pueden preparar'}`)}
 }catch(e){if(!falla){falla=true;pintaNav()}}finally{cargando=false}}
 let cambios=0,ocupado=0;
 const hist=new Map(historial.map(o=>[o.id,o])),todos=()=>{const ya=new Set(L.map(o=>o.id));return L.concat([...hist.values()].filter(o=>!ya.has(o.id))).filter(o=>o.suc===S.suc)};
@@ -161,39 +165,44 @@ async function traeMes(){if(!CONECTADO)return;const m=S.mes,sc=S.suc;try{await v
 const otroMes=(m,n)=>{const [a,b]=m.split('-').map(Number);return new Date(Date.UTC(a,b-1+n,1)).toISOString().slice(0,7)};
 const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function calendario(){const [a,b]=S.mes.split('-').map(Number),n=new Date(Date.UTC(a,b,0)).getUTCDate(),hueco=(new Date(Date.UTC(a,b-1,1)).getUTCDay()+6)%7,s=suc(),C={};
-  for(const o of todos())if(o.estado!=='cancelado'&&o.f.startsWith(S.mes)){const c=C[o.f]??={n:0,nu:0};o.estado==='nuevo'?c.nu++:c.n++}
+  for(const o of todos())if(o.estado!=='cancelado'&&o.f.startsWith(S.mes)){const c=C[o.f]??={n:0,nu:0};pend(o)?c.nu++:c.n++}
   return`<div class="cl"><div class="row"><button class="fx" data-mes="-1" aria-label="Mes anterior">‹</button><h2 aria-live="polite">${MESL[b-1]} ${a}</h2><button class="fx" data-mes="1" aria-label="Mes siguiente">›</button></div>
   <div class="cg">${['lun','mar','mié','jue','vie','sáb','dom'].map(d=>`<span>${d}</span>`).join('')}${Array.from({length:n},(_,i)=>{const f=S.mes+'-'+String(i+1).padStart(2,'0'),c=C[f]||{n:0,nu:0},no=!s.h[D(f).getUTCDay()]||s.cierres.some(x=>x.f===f),p=f<ymd();
-    return`<button data-dia="${f}" ${i?'':`style="grid-column:${hueco+1}"`} class="${f===S.dia?'on ':''}${f===ymd()?'hy ':''}${p?'pa ':''}${no&&!p?'no ':''}${c.nu?'av2':''}" aria-pressed="${f===S.dia}" aria-label="${DIA[D(f).getUTCDay()]} ${i+1}, ${c.n} pedidos${c.nu?`, ${c.nu} por aceptar`:''}${no?', cerrado':''}"><b>${i+1}</b>${c.n?`<em>${c.n}<u> pedido${c.n>1?'s':''}</u></em>`:no&&!p?'<small>Cerrado</small>':''}</button>`}).join('')}</div>
-  <div class="ley"><span><i></i>Hay pedidos por aceptar</span><span>Toca un día para ver qué hay que preparar abajo.</span></div></div>`}
+    return`<button data-dia="${f}" ${i?'':`style="grid-column:${hueco+1}"`} class="${f===S.dia?'on ':''}${f===ymd()?'hy ':''}${p?'pa ':''}${no&&!p?'no ':''}${c.nu?'av2':''}" aria-pressed="${f===S.dia}" aria-label="${DIA[D(f).getUTCDay()]} ${i+1}, ${c.n} pedidos${c.nu?`, ${c.nu} por confirmar`:''}${no?', cerrado':''}"><b>${i+1}</b>${c.n?`<em>${c.n}<u> pedido${c.n>1?'s':''}</u></em>`:no&&!p?'<small>Cerrado</small>':''}</button>`}).join('')}</div>
+  <div class="ley"><span><i></i>Hay pedidos por confirmar</span><span>Toca un día para ver qué hay que preparar abajo.</span></div></div>`}
 const total=o=>o.items.reduce((a,i)=>a+i.u*i.q,0),mios=()=>L.filter(o=>o.suc===S.suc),fin=o=>['entregado','cancelado'].includes(o.estado),futuro=o=>o.f>ymd();
-const EST={nuevo:'Por aceptar',prep:'En preparación',listo:'Listo',camino:'En camino',entregado:'Entregado',cancelado:'Cancelado'},PAGO={tarjeta:'Tarjeta',transferencia:'Transferencia',efectivo:'Efectivo'};
+const EST={nuevo:'Por confirmar',falta:'Esperando al cliente',prep:'En preparación',listo:'Listo',camino:'En camino',entregado:'Entregado',cancelado:'Cancelado'},PAGO={tarjeta:'Tarjeta',transferencia:'Transferencia',efectivo:'Efectivo'};
 const cuando=o=>o.h==null?(futuro(o)?diaTxt(o.f):'Lo antes posible'):`${diaTxt(o.f)}, ${h12(o.h)}`;
 
 /* ---------- pedidos ---------- */
 function botones(o){const b=(t,e,c='')=>`<button class="btn ${c}" data-a="${o.id}" data-e="${e}">${t}</button>`;
-  if(o.estado==='nuevo')return(o.pago==='transferencia'&&!o.pagado&&JEFE?`<button class="btn" data-pag="${o.id}">Ya llegó la transferencia</button>`:b('Aceptar','prep'))+`<button class="btn l r" data-can="${o.id}">Rechazar</button>`;
+  if(o.estado==='nuevo')return b(futuro(o)?'Aceptar':'Sí hay todo','prep')+(o.pagado?'':`<button class="btn l" data-fal="${o.id}">Falta algo</button>`)+`<button class="btn l r" data-can="${o.id}">Rechazar</button>`;
+  if(o.estado==='falta')return`<button class="btn l" data-sihay="${o.id}">Me equivoqué, sí hay</button><button class="btn l r" data-can="${o.id}">Rechazar</button>${CONECTADO?'':`<button class="btn l" data-simr="${o.id}">Simular respuesta</button>`}`;
+  const tr=o.pago==='transferencia'&&!o.pagado&&JEFE&&!fin(o)?`<button class="btn l" data-pag="${o.id}">Ya llegó la transferencia</button>`:'';
+  return bot2(o,b)+tr}
+function bot2(o,b){
   if(o.estado==='prep')return futuro(o)?'':b(o.tipo==='domicilio'?'Listo para salir':'Listo para recoger','listo');
   if(o.estado==='listo')return o.tipo==='domicilio'?b('Ya salió a entregar','camino'):b('Entregado','entregado');
   return o.estado==='camino'?b('Entregado','entregado'):''}
 const regalo=(o,b)=>o.reg?`<div class="rg">${MONO}<b>Regalo para ${esc(o.reg.p)}</b>${o.reg.m?`<q>${esc(o.reg.m)}</q>`:''}<span class="sm">De parte de ${esc(o.nom)}${o.reg.sorp?'. Es sorpresa: no digas qué es':''}</span></div>`:'';
 const pagoT=o=>`<span class="tg ${o.pagado?'v':'a'}">${PAGO[o.pago]}${o.pagado?', pagado':o.pago==='efectivo'?', cobrar '+mx(total(o)):o.pago==='tarjeta'?', sin cobrar':', por confirmar'}</span>`;
-const items=o=>`<ul>${o.items.map(i=>`<li><b>${i.q} × ${esc(i.n)}</b><small>${esc(i.x)}</small></li>`).join('')}</ul>`;
+const items=o=>`<ul>${o.items.map(i=>`<li><b>${i.q} × ${esc(i.n)}</b><small>${esc(i.x)}</small>${i.quedan!=null&&o.estado==='falta'?`<small class="co2b">${i.quedan?`Solo ${i.quedan>1?'quedan':'queda'} ${i.quedan}`:'Ya no hay'}</small>`:''}</li>`).join('')}</ul>`;
+const abre=o=>{const s=SUCURSALES.find(x=>x.id===o.suc),h=s?.h[D(ymd()).getUTCDay()],n=ahora();return!!h&&!s.cierres.some(c=>c.f===ymd())&&n>=min(h[0])&&n<min(h[1])},urge=o=>o.estado==='nuevo'&&Date.now()-(o.act??o.creado)>3e5&&abre(o);
 const ticket=o=>`<article class="tk ${o.estado==='nuevo'?'nu':''}"><div class="row sep"><h3>${esc(o.nom)}</h3><span class="mut sm">#${o.id}, ${hace(o.creado)}</span></div>
- <div class="row"><span class="tg g">${esc(cuando(o))}</span><span class="tg">${o.tipo==='domicilio'?'A domicilio':'Recoge'}</span>${pagoT(o)}${fin(o)?`<span class="tg">${EST[o.estado]}</span>`:''}</div>
+ <div class="row"><span class="tg g">${esc(cuando(o))}</span><span class="tg">${o.tipo==='domicilio'?'A domicilio':'Recoge'}</span>${pagoT(o)}${fin(o)||o.estado==='falta'?`<span class="tg ${o.estado==='falta'?'a':''}">${EST[o.estado]}</span>`:''}${urge(o)?`<span class="tg ur">Sin contestar ${hace(o.act??o.creado)}</span>`:''}</div>
  ${regalo(o)}${items(o)}<div class="row go">${botones(o)}<button class="btn l" data-det="${o.id}">Ver detalle</button></div></article>`;
-const FIL=[['activos','Activos',o=>!fin(o)&&(o.estado==='nuevo'||!futuro(o))],['prog','Programados',o=>!fin(o)&&o.estado!=='nuevo'&&futuro(o)],['ent','Entregados',o=>o.estado==='entregado'],['can','Cancelados',o=>o.estado==='cancelado']];
+const FIL=[['activos','Activos',o=>!fin(o)&&(pend(o)||!futuro(o))],['prog','Programados',o=>!fin(o)&&!pend(o)&&futuro(o)],['ent','Entregados',o=>o.estado==='entregado'],['can','Cancelados',o=>o.estado==='cancelado']];
 function vPedidos(){const M=mios(),f=FIL.find(x=>x[0]===S.fil),A=M.filter(f[2]).sort((a,b)=>S.fil==='prog'?(a.f+String(a.h).padStart(4,0)).localeCompare(b.f+String(b.h).padStart(4,0)):a.creado-b.creado);
-  const C=[['Nuevos','#c21a38',o=>o.estado==='nuevo'],['Preparando','#e08a00',o=>o.estado==='prep'],['Listos y en camino','#0241f6',o=>['listo','camino'].includes(o.estado)]];
+  const C=[['Por confirmar','#c21a38',pend],['Preparando','#e08a00',o=>o.estado==='prep'],['Listos y en camino','#0241f6',o=>['listo','camino'].includes(o.estado)]];
   return`<h1>Pedidos</h1><div class="fi" role="group" aria-label="Filtrar">${FIL.map(([k,t,g])=>`<button data-fil="${k}" class="${k===S.fil?'on':''}" aria-pressed="${k===S.fil}">${t} (${M.filter(g).length})</button>`).join('')}</div>`+
   (S.fil==='activos'?`<div class="bd">${C.map(([t,c,g])=>{const X=A.filter(g);return`<section class="co" style="--c:${c}"><h2>${t}<span>${X.length}</span></h2>${X.map(ticket).join('')||'<p class="va">Sin pedidos</p>'}</section>`}).join('')}</div>`:A.length?`<div class="gr">${A.map(ticket).join('')}</div>`:'<p class="va">No hay pedidos aquí.</p>')}
 
 /* ---------- por día: qué hay que preparar ---------- */
-function vDia(){const M=mios().filter(o=>!fin(o)),pas=S.dia<ymd(),X=todos().filter(o=>o.f===S.dia&&!['nuevo','cancelado'].includes(o.estado)&&(pas||S.cal||!fin(o))).sort((a,b)=>(a.h??0)-(b.h??0)),N=M.filter(o=>o.f===S.dia&&o.estado==='nuevo').length,G={};
+function vDia(){const M=mios().filter(o=>!fin(o)),pas=S.dia<ymd(),X=todos().filter(o=>o.f===S.dia&&!pend(o)&&o.estado!=='cancelado'&&(pas||S.cal||!fin(o))).sort((a,b)=>(a.h??0)-(b.h??0)),N=M.filter(o=>o.f===S.dia&&pend(o)).length,G={};
   for(const o of X)if(o.estado==='prep')for(const i of o.items){const k=i.id+'|'+i.k;(G[k]??={...i,q:0,k,v:i.k}).q+=i.q}
   const Z=Object.values(G).sort((a,b)=>CATEGORIAS.findIndex(c=>c.id===P(a.id)?.cat)-CATEGORIAS.findIndex(c=>c.id===P(b.id)?.cat)||b.q-a.q);
-  return`<div class="row sep"><h1>Por día</h1><button class="btn ${S.cal?'':'l'}" data-cal aria-pressed="${S.cal}">${S.cal?'Ocultar calendario':'Ver calendario'}</button></div>${S.cal?calendario():`<div class="dy" role="group" aria-label="Día">${Array.from({length:10},(_,i)=>mas(i)).map(f=>{const n=M.filter(o=>o.f===f&&o.estado!=='nuevo').length;return`<button data-dia="${f}" class="${f===S.dia?'on':''}" aria-pressed="${f===S.dia}">${f===ymd()?'Hoy':f===mas(1)?'Mañana':DIA[D(f).getUTCDay()].slice(0,3)}<b>${D(f).getUTCDate()}</b><span class="sm">${n?n+(n>1?' pedidos':' pedido'):'libre'}</span></button>`}).join('')}</div>`}${S.cal?`<h2 style="font-size:26px;margin-bottom:18px">${diaTxt(S.dia)}</h2>`:''}
-  ${N?`<p class="tg a" style="margin-bottom:16px">${N>1?`Hay ${N} pedidos`:'Hay 1 pedido'} por aceptar para este día. No se ${N>1?'suman':'suma'} hasta que lo${N>1?'s':''} aceptes.</p>`:''}
+  return`<div class="row sep"><h1>Por día</h1><button class="btn ${S.cal?'':'l'}" data-cal aria-pressed="${S.cal}">${S.cal?'Ocultar calendario':'Ver calendario'}</button></div>${S.cal?calendario():`<div class="dy" role="group" aria-label="Día">${Array.from({length:10},(_,i)=>mas(i)).map(f=>{const n=M.filter(o=>o.f===f&&!pend(o)).length;return`<button data-dia="${f}" class="${f===S.dia?'on':''}" aria-pressed="${f===S.dia}">${f===ymd()?'Hoy':f===mas(1)?'Mañana':DIA[D(f).getUTCDay()].slice(0,3)}<b>${D(f).getUTCDate()}</b><span class="sm">${n?n+(n>1?' pedidos':' pedido'):'libre'}</span></button>`}).join('')}</div>`}${S.cal?`<h2 style="font-size:26px;margin-bottom:18px">${diaTxt(S.dia)}</h2>`:''}
+  ${N?`<p class="tg a" style="margin-bottom:16px">${N>1?`Hay ${N} pedidos`:'Hay 1 pedido'} por confirmar para este día. No se ${N>1?'suman':'suma'} hasta que lo${N>1?'s':''} confirmes.</p>`:''}
   <div class="ho"><section><h2>${pas?'Quedó por preparar':'Hay que preparar'}</h2>${Z.map(z=>{const p=P(z.id),c=S.dia+S.suc+z.k,v=p?.v.find(x=>x.k===z.v);return`<label class="pz ${S.hecho.has(c)?'ok':''}"><b>${z.q}</b>${th(p,v?.img||p?.img)}<span><b>${esc(z.n)}</b><br><span class="mut sm">${esc(z.v)}</span></span><input type="checkbox" data-hecho="${esc(c)}" ${S.hecho.has(c)?'checked':''} aria-label="Ya está"></label>`}).join('')||`<p class="va">${pas?'Nada pendiente de ese día.':'Nada por preparar este día.'}</p>`}</section>
   <section><h2>Entregas del día</h2>${X.length?`<div class="gr">${X.map(ticket).join('')}</div>`:'<p class="va">Sin entregas este día.</p>'}</section></div>`}
 
@@ -298,7 +307,22 @@ function detalle(o){abrir(`<h2 id="dt">Pedido #${o.id}</h2><div class="row" styl
  <h3>Productos</h3><div class="tk" style="padding:0;margin:0">${items(o)}<div class="row sep"><b>Total</b><b>${mx(total(o))}</b></div></div>
  <h3>${o.tipo==='domicilio'?'Entrega a domicilio':'Recoge en '+esc(SUCURSALES.find(s=>s.id===o.suc)?.n||suc().n)}</h3>${o.dir?`<p>${esc(o.dir)}${o.ref?`<span class="nt">${esc(o.ref)}</span>`:''}</p>`:''}<p>${esc(o.nom)}, <a href="tel:+52${esc(o.tel)}">${esc(tel(o.tel))}</a></p>
  <div class="ft">${botones(o)}${JEFE&&(o.estado==='prep'||o.estado==='listo')?`<button class="btn l r" data-can="${o.id}">Cancelar pedido</button>`:''}${o.estado==='prep'&&futuro(o)?'<p class="mut">El botón para marcarlo listo aparece el día de la entrega.</p>':''}</div>`);dlg.dataset.o=o.id}
-function motivo(o){abrir(`<h2 id="dt">${o.estado==='nuevo'?'¿Por qué lo rechazas?':'¿Por qué lo cancelas?'}</h2><p class="mut" style="margin-top:8px">Pedido #${o.id} de ${esc(o.nom)}${o.pagado?'. Ya está pagado: habrá que devolver '+mx(total(o)):''}</p><div style="display:grid;gap:8px;margin-top:18px">${['Se agotó el producto','Ya no alcanzamos a prepararlo','La dirección está muy lejos','El cliente lo pidió',o.pago==='transferencia'&&!o.pagado&&'No llegó la transferencia'].filter(Boolean).map(m=>`<button class="btn l w" data-mot="${esc(m)}" data-o="${o.id}">${m}</button>`).join('')}</div><div class="ft"></div>`)}
+function motivo(o){abrir(`<h2 id="dt">${pend(o)?'¿Por qué lo rechazas?':'¿Por qué lo cancelas?'}</h2><p class="mut" style="margin-top:8px">Pedido #${o.id} de ${esc(o.nom)}${o.pagado?'. Ya está pagado: habrá que devolver '+mx(total(o)):''}</p><div style="display:grid;gap:8px;margin-top:18px">${['Se agotó el producto','Ya no alcanzamos a prepararlo','La dirección está muy lejos','El cliente lo pidió',o.pago==='transferencia'&&!o.pagado&&'No llegó la transferencia'].filter(Boolean).map(m=>`<button class="btn l w" data-mot="${esc(m)}" data-o="${o.id}">${m}</button>`).join('')}</div><div class="ft"></div>`)}
+/* ---------- falta algo: se le pregunta al cliente ---------- */
+let F=null;
+function falta(o){F={o,q:o.items.map(i=>i.q)};pintaF()}
+function pintaF(){const {o,q}=F,no=o.items.filter((i,n)=>q[n]===0&&i.id&&P(i.id)),hay=q.some((x,n)=>x<o.items[n].q),y=dlg.scrollTop,ago=$('#f-ago')?.checked;
+  abrir(`<h2 id="dt">¿Qué falta?</h2><p class="mut" style="margin-top:6px">Baja el número a lo que sí hay. ${esc(o.nom)} decide si lo cambia, sigue sin eso o cancela.</p>${o.items.map((i,n)=>`<div class="qd"><span><b>${esc(i.n)}</b><small>Pidió ${i.q}, ${esc(i.x)}</small></span><div class="cu"><button data-fq="${n}" data-d="-1" ${q[n]?'':'disabled'} aria-label="Hay uno menos de ${esc(i.n)}">−</button><span class="${q[n]<i.q?'no':''}" aria-live="polite">${q[n]===i.q?'Sí hay':q[n]?`Solo ${q[n]}`:'No hay'}</span><button data-fq="${n}" data-d="1" ${q[n]<i.q?'':'disabled'} aria-label="Hay uno más de ${esc(i.n)}">+</button></div></div>`).join('')}
+  ${no.length?`<label class="row" style="margin-top:16px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="f-ago" ${ago?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--az)"><span>Marcar ${esc(no.map(i=>i.n).join(', '))} como agotado en la tienda<br><span class="mut sm">Nadie más lo podrá pedir, tampoco para otro día, hasta que lo actives en Menú.</span></span></label>`:''}
+  <p class="er" id="efa" role="alert"></p><div class="ft"><button class="btn w" data-fok ${hay?'':'disabled style="opacity:.45"'}>Avisar al cliente</button></div>`);dlg.scrollTop=y}
+async function mandaF(o,q,t){const lista=q?o.items.map((i,n)=>({id:i.iid,quedan:q[n],q:i.q})).filter(x=>x.quedan<x.q).map(({id,quedan})=>({id,quedan})):[],a={estado:o.estado,act:o.act},qa=o.items.map(i=>i.quedan);
+  const pon=(e,qs)=>{const v=L.find(y=>y.id===o.id);if(v){Object.assign(v,e);v.items.forEach((i,n)=>i.quedan=qs[n])}pinta()};
+  dlg.close();mio.add(o.id);pon({estado:q?'falta':'nuevo',act:Date.now()},o.items.map((i,n)=>q&&q[n]<i.q?q[n]:null));aviso(t);
+  try{await enBase(()=>fn('faltan',{p_id:o.id,p_items:lista}));return true}catch(e){pon(a,qa);aviso(e.message);return false}finally{traePedidos()}}
+async function agota(id,sc){const p=P(id);if(!p||p.agotado.includes(sc))return;p.agotado.push(sc);if(CONECTADO)try{await fn('poner_disponible',{p_producto:id,p_sucursal:sc,p_disponible:false})}catch(e){p.agotado=p.agotado.filter(x=>x!==sc);aviso(`No se marcó agotado ${p.n}: ${e.message}`)}}
+// el sonido se repite mientras haya un pedido sin contestar y la sucursal esté abierta
+const insiste=()=>{if(L.some(o=>o.estado==='nuevo'&&SUCURSALES.some(s=>s.id===o.suc)&&abre(o))){suena();if(ac?.state==='suspended')aviso('Hay pedidos por confirmar. Toca la pantalla para activar el sonido')}};
+addEventListener('pointerdown',()=>{try{ac??=new AudioContext();ac.resume()}catch(e){}},{passive:true});
 let ac=null;function suena(){try{ac??=new AudioContext();[0,.18,.36].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[660,880,1100][i];g.gain.setValueAtTime(.18,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.32)})}catch(e){}}
 const o_=id=>L.find(o=>o.id===+id)||hist.get(+id);
 document.addEventListener('click',async ev=>{
@@ -319,7 +343,12 @@ document.addEventListener('click',async ev=>{
   else if(d.mes){S.mes=otroMes(S.mes,+d.mes);const y=scrollY;pinta();scrollTo(0,y);$(`[data-mes="${d.mes}"]`).focus({preventScroll:true});traeMes()}
   else if('des' in d){des?.();$('#to').hidePopover?.();$('#to').style.display='none'}
   else if(d.a){const o=o_(d.a);cambia(o,{estado:d.e,...(d.e==='entregado'&&o.pago==='efectivo'?{pagado:true}:{})},d.e==='prep'&&futuro(o)?`Aceptado. Está en Programados y en ${diaTxt(o.f)}`:`#${o.id}: ${EST[d.e].toLowerCase()}`)}
-  else if(d.pag)cambia(o_(d.pag),{pagado:true},'Transferencia confirmada. Ya puedes aceptarlo');
+  else if(d.fal)falta(o_(d.fal));
+  else if(d.fq){F.q[d.fq]=Math.min(F.o.items[d.fq].q,Math.max(0,F.q[d.fq]+ +d.d));pintaF();const e=$(`[data-fq="${d.fq}"][data-d="${d.d}"]`);(e.disabled?$(`[data-fq="${d.fq}"]:not(:disabled)`):e)?.focus({preventScroll:true})}
+  else if('fok' in d){const {o,q}=F,ag=$('#f-ago')?.checked?[...new Set(o.items.filter((i,n)=>q[n]===0&&i.id).map(i=>i.id))]:[];if(await mandaF(o,q,`Se le preguntó a ${o.nom}. Te avisamos cuando responda`))for(const id of ag)await agota(id,o.suc)}
+  else if(d.sihay)mandaF(o_(d.sihay),null,`#${d.sihay}: por confirmar otra vez`);
+  else if(d.simr){const o=o_(d.simr);o.items=o.items.map(i=>({...i,q:i.quedan??i.q,quedan:null})).filter(i=>i.q);if(o.items.length)o.estado='prep';else{o.estado='cancelado';o.motivo=CLI}pinta();suena();aviso(`${o.nom} ${o.items.length?'sigue con lo que hay. Ya lo pueden preparar':'canceló su pedido'}`)}
+  else if(d.pag)cambia(o_(d.pag),{pagado:true},'Transferencia confirmada');
   else if(d.can)motivo(o_(d.can));else if(d.mot)cambia(o_(d.o),{estado:'cancelado',motivo:d.mot},`#${d.o}: cancelado`);
   else if(d.det)detalle(o_(d.det));
   else if('cop' in d){try{await navigator.clipboard.writeText(o_(dlg.dataset.o).reg.m);b.textContent='Mensaje copiado'}catch(e){b.textContent='No se pudo copiar'}}
@@ -346,7 +375,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#lm').innerHTML=listaMenu()}});
 const h0=location.hash.slice(1);if(TAB.some(t=>t[0]===h0))S.tab=h0;if(!TAB.some(t=>t[0]===S.tab))S.tab='pedidos';pinta();if(S.tab==='dia'&&S.cal)traeMes();if(S.tab==='ventas')traeVentas();
 setInterval(()=>{if(S.tab==='pedidos'&&!dlg.open)pinta()},6e4);
-if(CONECTADO){traePedidos();let vivo=false,n=0,tp=0;
+if(CONECTADO){setInterval(insiste,20000);traePedidos();let vivo=false,n=0,tp=0;
   const marca=ok=>{vivo=ok;const e=$('#vivo');e.hidden=false;e.className='vi'+(ok?' on':'');e.textContent=ok?'En vivo':'Reconectando…'};
   const pronto=()=>{clearTimeout(tp);tp=setTimeout(()=>cargando||ocupado?pronto():traePedidos(),100)};
   escuchar('panel',c=>alCambiar(c,'pedidos',pronto),ok=>{marca(ok);if(ok)pronto()});
